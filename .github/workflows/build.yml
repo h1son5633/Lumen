@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [feat/ncbl-listen-sync]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
