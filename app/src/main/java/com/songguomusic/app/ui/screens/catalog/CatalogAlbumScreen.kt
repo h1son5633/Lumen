@@ -237,7 +237,7 @@ private fun AlbumPlayBar(
     Row(Modifier.fillMaxWidth().padding(
         start = PageCardMetrics.HorizontalPadding - PageHeaderMetrics.ButtonSurfaceInset,
         end = PageCardMetrics.HorizontalPadding,
-        top = 10.dp,
+        top = 30.dp,
         bottom = 10.dp,
     )
         .heightIn(min = 52.dp).testTag("catalog_album_actions"), verticalAlignment = Alignment.CenterVertically) {

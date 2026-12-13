@@ -139,7 +139,7 @@ internal fun PlaylistBatchBar(
         LocalDemoGlassBatchSharedRoleProgram provides shareActionRoleProgram,
         LocalLayoutDirection provides LayoutDirection.Ltr,
     ) {
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = actionInset, vertical = 10.dp)
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(start = actionInset, end = actionInset, top = 30.dp, bottom = 10.dp)
             .height(52.dp).testTag("playlist_action_bar")) {
             val capsuleWidth = (touchSize * actionCount)
                 .coerceAtMost((maxWidth - touchSize).coerceAtLeast(touchSize))

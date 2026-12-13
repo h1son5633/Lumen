@@ -147,7 +147,7 @@ fun CatalogArtistScreen(
                 Row(Modifier.fillMaxWidth().padding(
                     start = PageCardMetrics.HorizontalPadding - PageHeaderMetrics.ButtonSurfaceInset,
                     end = PageCardMetrics.HorizontalPadding - PageHeaderMetrics.ButtonSurfaceInset,
-                    top = 10.dp,
+                    top = 30.dp,
                     bottom = 10.dp,
                 ).heightIn(min = 52.dp).testTag("catalog_artist_actions"), verticalAlignment = Alignment.CenterVertically) {
                     PlaylistPlayAllControl(canPlay, playAll, buttonTag = "catalog_artist_play_all")
