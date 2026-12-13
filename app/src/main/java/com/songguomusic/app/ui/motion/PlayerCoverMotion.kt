@@ -195,6 +195,7 @@ internal fun playerCoverPose(
     bitmapHeight: Float,
     progress: Float,
     sourceRadius: Float,
+    targetRadius: Float = 0f,
 ): PlayerCoverPose? {
     if (!source.validCoverRect() || !target.validCoverRect() || !progress.isFinite() ||
         !bitmapWidth.isFinite() || !bitmapHeight.isFinite() || bitmapWidth <= 0f || bitmapHeight <= 0f ||
@@ -209,9 +210,9 @@ internal fun playerCoverPose(
         else -> Rect(blend(source.left, target.left), blend(source.top, target.top),
             blend(source.right, target.right), blend(source.bottom, target.bottom))
     }
-    if (p == 1f) return PlayerCoverPose(bounds, Rect(0f, 0f, bitmapWidth, bitmapHeight), 0f)
+    if (p == 1f) return PlayerCoverPose(bounds, Rect(0f, 0f, bitmapWidth, bitmapHeight), targetRadius)
     val window = playerCoverCropWindow(bounds, bitmapWidth, bitmapHeight) ?: return null
-    return PlayerCoverPose(bounds, window, sourceRadius * (1f - p))
+    return PlayerCoverPose(bounds, window, blend(sourceRadius, targetRadius))
 }
 
 internal class PlayerCoverTransition(val source: PlayerCoverSource) {
@@ -441,11 +442,11 @@ internal class PlayerCoverPresentation(
             center + (bounds.bottomRight - center) * backScale)
     }
 
-    fun pose(radius: Float): PlayerCoverPose? {
+    fun pose(radius: Float, targetRadius: Float = 0f): PlayerCoverPose? {
         val target = renderTarget() ?: return null
         val pixels = pixels ?: return null
         val source = transition.source.boundsInRoot.translate(-hostOrigin)
-        return playerCoverPose(source, target.bounds, pixels.bitmap.width.toFloat(), pixels.bitmap.height.toFloat(), progress(), radius)
+        return playerCoverPose(source, target.bounds, pixels.bitmap.width.toFloat(), pixels.bitmap.height.toFloat(), progress(), radius, targetRadius)
     }
 }
 
@@ -522,7 +523,7 @@ internal fun PlayerCoverCanvas(presentation: PlayerCoverPresentation, applyTint:
     val borderPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE } }
     val clipPath = remember { Path() }
     val nativeRect = remember { RectF() }
-    fun pose(radius: Float): PlayerCoverPose? = presentation.pose(radius)
+    fun pose(radius: Float, targetRadius: Float = 0f): PlayerCoverPose? = presentation.pose(radius, targetRadius)
     Canvas(Modifier.fillMaxSize().graphicsLayer {
         val parent = presentation.parentOffset()
         translationX = -parent.x
@@ -537,7 +538,7 @@ internal fun PlayerCoverCanvas(presentation: PlayerCoverPresentation, applyTint:
     }) {
         val target = presentation.renderTarget() ?: return@Canvas
         val p = presentation.progress().coerceIn(0f, 1f)
-        val current = pose(13.dp.toPx()) ?: return@Canvas
+        val current = pose(13.dp.toPx(), 16.dp.toPx()) ?: return@Canvas
         val bounds = current.bounds
         val window = current.sourceWindow
         val scale = bounds.width / window.width
@@ -630,8 +631,8 @@ internal fun PlayerCoverCanvas(presentation: PlayerCoverPresentation, applyTint:
             }
             canvas.restoreToCount(imageLayer)
             canvas.restoreToCount(outer)
-            // Mini's existing inset white rim dissolves into the borderless full clear image.
-            val rimFraction = (current.radius / 13.dp.toPx()).coerceIn(0f, 1f)
+            // Mini's existing inset white rim dissolves into the full clear image.
+            val rimFraction = (1f - p).coerceIn(0f, 1f)
             val stroke = .75.dp.toPx() * rimFraction
             if (stroke > .01f) {
                 borderPaint.color = Color.White.copy(alpha = .26f * rimFraction).toArgb()

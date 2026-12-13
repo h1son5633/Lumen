@@ -23,6 +23,8 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -572,8 +574,8 @@ fun NowPlayingScreen(
                     palette.firstOrNull()?.toArgb(), barPalette.firstOrNull()?.toArgb(),
                 )
             }
-            // Mirror extensions deliberately extend beyond the artwork viewport. They must
-            // never paint outside the moving page and cover the revealed destination below.
+            // The artwork scene must never paint outside the moving page and cover the
+            // revealed destination below.
             .graphicsLayer { clip = true }
             .onSizeChanged { playerRootHeightPx = it.height }
             .onGloballyPositioned { playerCoordinates[0] = it },
@@ -586,8 +588,8 @@ fun NowPlayingScreen(
                     customBackground?.let { CustomPageBackgroundImage(it) }
                 }
             }
-            // Fade the complete artwork scene over the shared page background, keeping both
-            // mirror seams in the same layer as the sharp cover throughout the handoff.
+            // Fade the complete artwork scene over the shared page background, keeping the
+            // blurred ambient layer and the sharp cover in the same layer throughout the handoff.
             ImmersiveArtworkBackground(
                 uri = song?.albumArtUri,
                 modifier = Modifier.fillMaxSize().graphicsLayer {
@@ -599,6 +601,7 @@ fun NowPlayingScreen(
                 backgroundOnly = upperStage != PlayerUpperStage.ARTWORK,
                 // Lyrics and both in-player queue entries use the same scene fade.
                 backgroundOnlyProgress = 0f,
+                artworkPlaying = isPlaying,
             )
         }
         if (upperStage == PlayerUpperStage.ARTWORK) {
@@ -607,7 +610,7 @@ fun NowPlayingScreen(
                 Modifier
                     .align(Alignment.TopCenter)
                     .statusBarsPadding()
-                    .padding(top = 18.dp, start = 24.dp, end = 24.dp)
+                    .padding(top = 96.dp, start = 28.dp, end = 28.dp)
                     .fillMaxWidth()
                     .aspectRatio(1f)
                     .onboardingAnchor("player_cover"),
@@ -1416,13 +1419,38 @@ internal fun CorePlaybackControls(
             enabled = songAvailable,
             modifier = Modifier.size(if (compact) 40.dp else PlayerTransportActionSlotSize),
         ) {
-            SoftLiquidIcon(
-                glyph = if (isPlaying) SoftLiquidGlyph.PAUSE else SoftLiquidGlyph.PLAY,
-                contentDescription = if (isPlaying) "暂停" else "播放",
-                tint = controlInk.copy(alpha = if (songAvailable) 1f else 0.25f),
-                modifier = Modifier.size(if (compact) 22.dp else PlayerControlGlyphSize)
-                    .then(if (observePrimaryGlyph == null) Modifier else Modifier.onGloballyPositioned(observePrimaryGlyph)),
-            )
+            if (compact) {
+                SoftLiquidIcon(
+                    glyph = if (isPlaying) SoftLiquidGlyph.PAUSE else SoftLiquidGlyph.PLAY,
+                    contentDescription = if (isPlaying) "暂停" else "播放",
+                    tint = controlInk.copy(alpha = if (songAvailable) 1f else 0.25f),
+                    modifier = Modifier.size(22.dp),
+                )
+            } else {
+                // Apple Music style: play/pause glyph morphs with a spring scale + fade.
+                val motion = LocalSongMotion.current
+                AnimatedContent(
+                    targetState = isPlaying,
+                    transitionSpec = {
+                        (fadeIn(motion.fade()) + scaleIn(
+                            animationSpec = motion.capsuleSurface(targetState),
+                            initialScale = 0.55f,
+                        )) togetherWith (fadeOut(motion.fade()) + scaleOut(
+                            animationSpec = motion.capsuleSurface(targetState),
+                            targetScale = 0.55f,
+                        ))
+                    },
+                    label = "playPauseGlyph",
+                ) { playing ->
+                    SoftLiquidIcon(
+                        glyph = if (playing) SoftLiquidGlyph.PAUSE else SoftLiquidGlyph.PLAY,
+                        contentDescription = if (playing) "暂停" else "播放",
+                        tint = controlInk.copy(alpha = if (songAvailable) 1f else 0.25f),
+                        modifier = Modifier.size(PlayerControlGlyphSize)
+                            .then(if (observePrimaryGlyph == null) Modifier else Modifier.onGloballyPositioned(observePrimaryGlyph)),
+                    )
+                }
+            }
         }
         IconButton(
             onClick = onNext,
