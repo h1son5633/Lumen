@@ -8,6 +8,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -153,7 +154,7 @@ internal fun PlaylistBatchBar(
                     playlistBatchGlassShape(progress.value, widthPx, heightPx, touchPx, insetPx, capsulePx, density.density)
                 }
             }
-            Row(Modifier.matchParentSize().padding(end = touchSize)
+            Row(Modifier.matchParentSize()
                 .graphicsLayer { alpha = 1f - referenceCardSmoothPhase(progress.value, 0f, .35f) }
                 .then(if (active || !nearClosed) Modifier.clearAndSetSemantics { } else Modifier),
                 verticalAlignment = Alignment.CenterVertically) {
@@ -273,42 +274,39 @@ internal fun RowScope.PlaylistPlayAllControl(
     onPlayAll: () -> Unit,
     buttonTag: String = "playlist_play_all",
 ) {
+    // 苹果歌单式居中胶囊播放键：玻璃材质与原来一致（clearLiquidGlass 同角色），形状改为胶囊，
+    // 播放图标、「播放全部」与歌曲数同排放在胶囊内，整颗胶囊居中。
     val playInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    Box(
-        Modifier.size(PageHeaderMetrics.TouchSize)
-            .clickable(
-                interactionSource = playInteraction,
-                indication = rememberGlassIconIndication(GlassPressKind.Action),
-                enabled = canPlay,
-                role = Role.Button,
-                onClick = onPlayAll,
-            )
-            .testTag(buttonTag),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(Modifier.matchParentSize().padding(PageHeaderMetrics.ButtonSurfaceInset)
-            .clearLiquidGlass(CircleShape, role = com.songguomusic.app.ui.glass.UiLayerSpec.FloatingControlRole))
-        SoftLiquidIcon(SoftLiquidGlyph.PLAY, contentDescription = "播放全部",
-            modifier = Modifier.size(PageHeaderMetrics.IconSize),
-            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (canPlay) 1f else .4f))
-    }
-    Column(
-        Modifier.weight(1f).heightIn(min = PageHeaderMetrics.TouchSize)
-            .padding(start = PageHeaderMetrics.ButtonContentGap - PageHeaderMetrics.ButtonSurfaceInset)
-            .clickable(
-                interactionSource = playInteraction,
-                indication = null,
-                enabled = canPlay,
-                onClick = onPlayAll,
-            ),
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text("播放全部", style = MaterialTheme.typography.titleMedium.copy(
-            fontSize = PageHeaderMetrics.ButtonLabelSize,
-            lineHeight = PageHeaderMetrics.ButtonLabelLineHeight,
-            fontWeight = PageHeaderMetrics.TitleWeight,
-        ))
-        Text(countLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+        Row(
+            Modifier.height(PageHeaderMetrics.TouchSize)
+                .clickable(
+                    interactionSource = playInteraction,
+                    indication = rememberGlassIconIndication(GlassPressKind.Action),
+                    enabled = canPlay,
+                    role = Role.Button,
+                    onClick = onPlayAll,
+                )
+                .testTag(buttonTag)
+                .clearLiquidGlass(
+                    RoundedCornerShape(percent = 50),
+                    role = com.songguomusic.app.ui.glass.UiLayerSpec.FloatingControlRole,
+                )
+                .padding(horizontal = 22.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SoftLiquidIcon(SoftLiquidGlyph.PLAY, contentDescription = "播放全部",
+                modifier = Modifier.size(PageHeaderMetrics.IconSize),
+                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (canPlay) 1f else .4f))
+            Spacer(Modifier.width(8.dp))
+            Text("播放全部", style = MaterialTheme.typography.titleMedium.copy(
+                fontSize = PageHeaderMetrics.ButtonLabelSize,
+                lineHeight = PageHeaderMetrics.ButtonLabelLineHeight,
+                fontWeight = PageHeaderMetrics.TitleWeight,
+            ))
+            Spacer(Modifier.width(8.dp))
+            Text(countLabel, style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        }
     }
 }
-
