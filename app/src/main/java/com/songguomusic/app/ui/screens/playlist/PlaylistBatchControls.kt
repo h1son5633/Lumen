@@ -103,7 +103,7 @@ internal fun rememberPlaylistBatchSelection(songs: List<Song>, resetKey: Any?): 
 
 @Composable
 internal fun PlaylistBatchBar(
-    selection: PlaylistBatchSelection, visibleSongs: List<Pair<Int, Song>>, countLabel: String,
+    selection: PlaylistBatchSelection, visibleSongs: List<Pair<Int, Song>>,
     canPlay: Boolean, onPlayAll: () -> Unit, busy: Boolean = false,
     canRemove: Boolean,
     onPlayNext: () -> Unit, onCollect: () -> Unit, onRemove: () -> Unit = {},
@@ -158,7 +158,7 @@ internal fun PlaylistBatchBar(
                 .graphicsLayer { alpha = 1f - referenceCardSmoothPhase(progress.value, 0f, .35f) }
                 .then(if (active || !nearClosed) Modifier.clearAndSetSemantics { } else Modifier),
                 verticalAlignment = Alignment.CenterVertically) {
-                PlaylistPlayAllControl(countLabel, canPlay && !active && nearClosed, onPlayAll)
+                PlaylistPlayAllControl(canPlay && !active && nearClosed, onPlayAll)
             }
             ProvideSongChromePlaybackMaterial(source = source, dark = dark, reducedMotion = !motion.spatialMotionEnabled) {
                 PlaylistBatchGlass(frame, Modifier.matchParentSize())
@@ -269,7 +269,6 @@ private fun PlaylistBatchIcon(
 
 @Composable
 internal fun RowScope.PlaylistPlayAllControl(
-    countLabel: String,
     canPlay: Boolean,
     onPlayAll: () -> Unit,
     buttonTag: String = "playlist_play_all",

@@ -8,6 +8,7 @@ import com.songguomusic.app.ui.components.PageCardMetrics
 import com.songguomusic.app.ui.components.PageHeaderMetrics
 
 import android.net.Uri
+import java.util.Locale
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -575,6 +576,13 @@ internal fun PlaylistDetailHero(
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                if (metadataLabel.isNotBlank()) {
+                    Text(if (creator != null) "· $metadataLabel" else metadataLabel,
+                        modifier = Modifier.weight(1f, fill = false),
+                        style = MaterialTheme.typography.bodySmall.withAutoGlassReadability(MaterialTheme.colorScheme.onSurfaceVariant),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
         }
@@ -745,6 +753,19 @@ internal fun PlaylistGlassLazyColumn(
     LazyColumn(modifier = modifier.glassListViewport(state), state = state, contentPadding = contentPadding, content = content)
 }
 
+/** 歌单播放次数文案，如「播放1.2万次」；无数据（<=0）时返回 null，信息行只显示歌曲数。 */
+internal fun playlistPlayCountLabel(playCount: Long): String? {
+    if (playCount <= 0L) return null
+    val compact = when {
+        playCount < 10_000L -> playCount.toString()
+        playCount < 100_000_000L -> String.format(Locale.CHINA, "%.1f万", playCount / 10_000.0)
+            .replace(".0万", "万")
+        else -> String.format(Locale.CHINA, "%.1f亿", playCount / 100_000_000.0)
+            .replace(".0亿", "亿")
+    }
+    return "播放${compact}次"
+}
+
 internal data class RemotePlaylistHeroSpec(
     val artworkUri: Uri?,
     val fallbackSeed: String,
@@ -754,7 +775,8 @@ internal data class RemotePlaylistHeroSpec(
     val creatorLabel: String,
     val sourceSelection: String = musicSourceMarkSelection(source),
     val sourceLabel: String = source.displayName,
-    val countLabel: String,
+    /** 标题下信息行尾部的歌曲数（有播放次数数据时一并带上），如「128 首 · 播放1.2万次」。 */
+    val metadataLabel: String,
     val favorite: Boolean,
     val canBatchRemove: Boolean,
     val canRemoveFromCurrent: Boolean,
@@ -881,7 +903,7 @@ internal fun RemotePlaylistDetailScaffold(
                             creatorLabel = hero.creatorLabel,
                             sourceSelection = hero.sourceSelection,
                             sourceLabel = hero.sourceLabel,
-                            metadataLabel = hero.countLabel,
+                            metadataLabel = hero.metadataLabel,
                             canPlay = canPlay,
                             onPlayAll = onPlayAll,
                             onShuffle = onShuffle,
@@ -891,7 +913,6 @@ internal fun RemotePlaylistDetailScaffold(
                         PlaylistBatchBar(
                             selection = selection,
                             visibleSongs = visibleSongs,
-                            countLabel = hero.countLabel,
                             canPlay = canPlay,
                             onPlayAll = onPlayAll,
                             busy = batchBarBusy,

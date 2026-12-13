@@ -135,7 +135,7 @@ fun PlaylistScreen(
             onLongPressCover = if (heroCoverUri != null && !selection.active) coverSave.requestConfirm else null,
         )
 
-        PlaylistBatchBar(selection, visibleSongs, "${songs.size} 首", songs.isNotEmpty(),
+        PlaylistBatchBar(selection, visibleSongs, songs.isNotEmpty(),
             { viewModel.playAll() }, busy = batchBusy, canRemove = true,
             onPlayNext = { viewModel.playNextBatch(selection.selectedSongs(songs)); selection.finish() },
             onCollect = { batchAddTarget = selection.selectedSongs(songs) },

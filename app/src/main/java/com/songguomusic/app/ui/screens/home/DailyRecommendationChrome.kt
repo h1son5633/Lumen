@@ -3,6 +3,7 @@ package com.songguomusic.app.ui.screens.home
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -68,6 +69,7 @@ internal fun DailyRecommendationHeader(
     collection: NeteaseRecommendationCollection = NeteaseRecommendationCollection.DAILY,
     modifier: Modifier = Modifier,
     onReturnToShelf: (() -> Unit)? = null,
+    countLabel: String? = null,
 ) {
     RecommendationChromeMaterial {
         val material = rememberSongChromeNavigationMaterial()
@@ -77,7 +79,7 @@ internal fun DailyRecommendationHeader(
             else -> "${source.displayName}推荐"
         }
         val glassInk = if (LocalGlassDarkInk.current) Color(0xFF24272D) else Color.White
-        RecommendationHeaderRow(title, modifier) {
+        RecommendationHeaderRow(title, modifier, subtitle = countLabel) {
             if (onReturnToShelf != null) {
                 RecommendationGlassAction(materialAvailable = material != null,
                     enabled = true, onClick = onReturnToShelf, tag = "recommendation_return_to_shelf",
@@ -115,6 +117,7 @@ internal fun DailyShelfHeader(
 private fun RecommendationHeaderRow(
     title: String,
     modifier: Modifier,
+    subtitle: String? = null,
     refreshAction: @Composable () -> Unit,
 ) {
     // The button's 2dp inset places its visible edge 16dp from the page edge.
@@ -123,11 +126,18 @@ private fun RecommendationHeaderRow(
             end = RecommendationHorizontalPadding - PageHeaderMetrics.ButtonSurfaceInset, bottom = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleLarge.copy(
-            fontFamily = FontFamily.SansSerif,
-            fontSize = PageHeaderMetrics.PageTitleSize, lineHeight = PageHeaderMetrics.PageTitleLineHeight,
-            fontWeight = PageHeaderMetrics.TitleWeight, letterSpacing = 0.sp,
-        ), textAlign = TextAlign.Start, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleLarge.copy(
+                fontFamily = FontFamily.SansSerif,
+                fontSize = PageHeaderMetrics.PageTitleSize, lineHeight = PageHeaderMetrics.PageTitleLineHeight,
+                fontWeight = PageHeaderMetrics.TitleWeight, letterSpacing = 0.sp,
+            ), textAlign = TextAlign.Start, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            if (!subtitle.isNullOrBlank()) {
+                Text(subtitle, style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Start, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
         refreshAction()
     }
 }

@@ -741,13 +741,13 @@ fun DailyRecommendationScreen(
                     refreshEnabled = loggedIn && !loading && !batchBusy,
                     onRefresh = viewModel::refresh,
                     onReturnToShelf = if (shelfAvailable && !selection.active) ({ showSongList = false }) else null,
+                    countLabel = if (batchAvailable && loggedIn) "${songs.size} 首" else null,
                 )
     
                 if (!displayShelf) Box(Modifier.fillMaxWidth().playlistWallHeaderCollapseSpace(LocalPlaylistHeaderCollapse.current))
                 if (batchAvailable && loggedIn && !displayShelf) PlaylistBatchBar(
                     selection = selection,
                     visibleSongs = visibleSongs,
-                    countLabel = "${songs.size} 首",
                     canPlay = songs.isNotEmpty() && resolvingKey == null && !batchBusy,
                     onPlayAll = playAll,
                     busy = batchBusy || resolvingKey != null || favoritePendingKeys.isNotEmpty(),

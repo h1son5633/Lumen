@@ -549,7 +549,10 @@ fun NeteasePlaylistScreen(
             source = MusicSource.NETEASE,
             accountAvatarUri = accountAvatarUri,
             creatorLabel = current.creatorName,
-            countLabel = "${current.trackCount.takeIf { it > 0 } ?: songs.size} 首",
+            metadataLabel = listOfNotNull(
+                "${current.trackCount.takeIf { it > 0 } ?: songs.size} 首",
+                playlistPlayCountLabel(current.playCount),
+            ).joinToString(" · "),
             favorite = current.favorite,
             canBatchRemove = current.owned,
             canRemoveFromCurrent = current.owned && !current.favorite,

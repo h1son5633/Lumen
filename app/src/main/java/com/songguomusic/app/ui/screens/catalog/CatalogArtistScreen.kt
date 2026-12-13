@@ -126,9 +126,17 @@ fun CatalogArtistScreen(
                     onPlayAll = playAll, onShuffle = shuffle,
                     modifier = Modifier.testTag("catalog_artist_hero"),
                     heroDetails = {
+                        val countLabel = when {
+                            songs.loading && songs.items.isEmpty() -> artist.songCount?.takeIf { it > 0 }
+                                ?.let { "$it 首 · 正在加载" } ?: "正在加载歌曲…"
+                            songs.nextOffset != null -> (songs.total ?: artist.songCount)?.takeIf { it > songs.items.size }
+                                ?.let { "${songs.items.size} / $it 首" } ?: "已加载 ${songs.items.size} 首"
+                            else -> "${songs.items.size} 首"
+                        }
                         val metadata = buildList {
                             artist.aliases.firstOrNull()?.takeIf(String::isNotBlank)?.let(::add)
                             artist.albumCount?.takeIf { it > 0 }?.let { add("$it 张专辑") }
+                            add(countLabel)
                         }.joinToString(" · ")
                         Box(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 6.dp),
                             contentAlignment = Alignment.Center) {
@@ -136,20 +144,13 @@ fun CatalogArtistScreen(
                         }
                     },
                 )
-                val count = when {
-                    songs.loading && songs.items.isEmpty() -> artist.songCount?.takeIf { it > 0 }
-                        ?.let { "$it 首 · 正在加载" } ?: "正在加载歌曲…"
-                    songs.nextOffset != null -> (songs.total ?: artist.songCount)?.takeIf { it > songs.items.size }
-                        ?.let { "${songs.items.size} / $it 首" } ?: "已加载 ${songs.items.size} 首"
-                    else -> "${songs.items.size} 首"
-                }
                 Row(Modifier.fillMaxWidth().padding(
                     start = PageCardMetrics.HorizontalPadding - PageHeaderMetrics.ButtonSurfaceInset,
                     end = PageCardMetrics.HorizontalPadding - PageHeaderMetrics.ButtonSurfaceInset,
                     top = 10.dp,
                     bottom = 10.dp,
                 ).heightIn(min = 52.dp).testTag("catalog_artist_actions"), verticalAlignment = Alignment.CenterVertically) {
-                    PlaylistPlayAllControl(count, canPlay, playAll, buttonTag = "catalog_artist_play_all")
+                    PlaylistPlayAllControl(canPlay, playAll, buttonTag = "catalog_artist_play_all")
                     CatalogDescriptionButton("歌手简介", descriptionMotion::open, descriptionMotion.sourceKey,
                         Modifier.testTag("catalog_artist_description_button"))
                 }

@@ -589,7 +589,7 @@ fun PlatformPlaylistScreen(
             creatorLabel = current.creatorName,
             sourceSelection = musicSourceMarkSelection(current.source, current.platformData["pluginId"]),
             sourceLabel = current.platformData["pluginName"]?.takeIf(String::isNotBlank) ?: current.source.displayName,
-            countLabel = countLabel,
+            metadataLabel = countLabel,
             favorite = current.favorite,
             canBatchRemove = current.canBatchRemoveSongs(),
             canRemoveFromCurrent = current.canBatchRemoveSongs() && !current.favorite,

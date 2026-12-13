@@ -182,7 +182,14 @@ fun CatalogAlbumScreen(
                     onShuffle = shuffle,
                     modifier = Modifier.testTag("catalog_album_hero"),
                     heroDetails = {
-                        val metadata = album.releaseDate.orEmpty()
+                        val countLabel = if (songs.loading && songs.items.isEmpty()) {
+                            album.songCount?.takeIf { it > 0 }?.let { "$it 首 · 正在加载" } ?: "正在加载曲目…"
+                        } else if (songs.nextOffset != null) {
+                            album.songCount?.takeIf { it > songs.items.size }
+                                ?.let { "${songs.items.size} / $it 首" } ?: "已加载 ${songs.items.size} 首"
+                        } else "${songs.items.size} 首"
+                        val metadata = listOf(album.releaseDate.orEmpty(), countLabel)
+                            .filter(String::isNotBlank).joinToString(" · ")
                         Box(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 6.dp),
                             contentAlignment = Alignment.Center) {
                             if (album.artists.isNotEmpty()) {
@@ -197,7 +204,7 @@ fun CatalogAlbumScreen(
                         }
                     },
                 )
-                AlbumPlayBar(album, songs.items.size, songs.nextOffset != null, songs.loading, canPlay, playAll,
+                AlbumPlayBar(album, canPlay, playAll,
                     onDescription = descriptionMotion::open, descriptionSourceKey = descriptionMotion.sourceKey,
                     collection = collectionState.takeIf { it.albumKey == album.stableKey }
                         ?: AlbumCollectionUiState(albumKey = album.stableKey, checking = true),
@@ -223,15 +230,10 @@ fun CatalogAlbumScreen(
 
 @Composable
 private fun AlbumPlayBar(
-    album: CatalogAlbum, loadedCount: Int, hasMore: Boolean, loading: Boolean,
+    album: CatalogAlbum,
     canPlay: Boolean, onPlay: () -> Unit, onDescription: () -> Unit, descriptionSourceKey: String,
     collection: AlbumCollectionUiState, collectionIdentityReady: Boolean, onCollection: () -> Unit,
 ) {
-    val count = if (loading && loadedCount == 0) {
-        album.songCount?.takeIf { it > 0 }?.let { "$it 首 · 正在加载" } ?: "正在加载曲目…"
-    } else if (hasMore) {
-        album.songCount?.takeIf { it > loadedCount }?.let { "$loadedCount / $it 首" } ?: "已加载 $loadedCount 首"
-    } else "$loadedCount 首"
     Row(Modifier.fillMaxWidth().padding(
         start = PageCardMetrics.HorizontalPadding - PageHeaderMetrics.ButtonSurfaceInset,
         end = PageCardMetrics.HorizontalPadding,
@@ -239,7 +241,7 @@ private fun AlbumPlayBar(
         bottom = 10.dp,
     )
         .heightIn(min = 52.dp).testTag("catalog_album_actions"), verticalAlignment = Alignment.CenterVertically) {
-        PlaylistPlayAllControl(count, canPlay, onPlay, buttonTag = "catalog_album_play_all")
+        PlaylistPlayAllControl(canPlay, onPlay, buttonTag = "catalog_album_play_all")
         AlbumCollectionInfoCapsule(album, collection, collectionIdentityReady, onCollection, onDescription,
             descriptionSourceKey)
     }
