@@ -275,11 +275,11 @@ internal fun RowScope.PlaylistPlayAllControl(
     buttonTag: String = "playlist_play_all",
 ) {
     // 苹果歌单式居中胶囊播放键：玻璃材质与原来一致（clearLiquidGlass 同角色），形状改为胶囊，
-    // 播放图标、「播放全部」与歌曲数同排放在胶囊内，整颗胶囊居中。
+    // 胶囊内只有原来的播放三角、居中，不带文字。
     val playInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-        Row(
-            Modifier.height(PageHeaderMetrics.TouchSize)
+        Box(
+            Modifier.width(96.dp).height(PageHeaderMetrics.TouchSize)
                 .clickable(
                     interactionSource = playInteraction,
                     indication = rememberGlassIconIndication(GlassPressKind.Action),
@@ -291,22 +291,12 @@ internal fun RowScope.PlaylistPlayAllControl(
                 .clearLiquidGlass(
                     RoundedCornerShape(percent = 50),
                     role = com.songguomusic.app.ui.glass.UiLayerSpec.FloatingControlRole,
-                )
-                .padding(horizontal = 22.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                ),
+            contentAlignment = Alignment.Center,
         ) {
             SoftLiquidIcon(SoftLiquidGlyph.PLAY, contentDescription = "播放全部",
                 modifier = Modifier.size(PageHeaderMetrics.IconSize),
                 tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (canPlay) 1f else .4f))
-            Spacer(Modifier.width(8.dp))
-            Text("播放全部", style = MaterialTheme.typography.titleMedium.copy(
-                fontSize = PageHeaderMetrics.ButtonLabelSize,
-                lineHeight = PageHeaderMetrics.ButtonLabelLineHeight,
-                fontWeight = PageHeaderMetrics.TitleWeight,
-            ))
-            Spacer(Modifier.width(8.dp))
-            Text(countLabel, style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }
     }
 }
