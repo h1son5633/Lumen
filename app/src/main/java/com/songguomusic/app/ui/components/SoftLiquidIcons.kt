@@ -4,7 +4,6 @@ import android.content.res.Resources
 import androidx.compose.foundation.Image
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Alignment
 import com.songguomusic.app.ui.motion.LocalSongMotion

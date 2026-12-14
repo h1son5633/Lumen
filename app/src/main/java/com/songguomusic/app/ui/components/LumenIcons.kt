@@ -24,11 +24,11 @@ object LumenIcons {
         ).apply {
             path(fill = SolidColor(Color.Black)) {
                 moveTo(8.2f, 5.4f)
-                quadraticBezierTo(8.2f, 4.1f, 9.4f, 4.8f)
+                quadTo(8.2f, 4.1f, 9.4f, 4.8f)
                 lineTo(18.4f, 10.7f)
-                quadraticBezierTo(19.5f, 12.0f, 18.4f, 13.3f)
+                quadTo(19.5f, 12.0f, 18.4f, 13.3f)
                 lineTo(9.4f, 19.2f)
-                quadraticBezierTo(8.2f, 19.9f, 8.2f, 18.6f)
+                quadTo(8.2f, 19.9f, 8.2f, 18.6f)
                 close()
             }
         }.build()
@@ -85,11 +85,11 @@ object LumenIcons {
             }
             path(fill = SolidColor(Color.Black)) {
                 moveTo(19.6f, 6.2f)
-                quadraticBezierTo(19.6f, 5.0f, 18.5f, 5.7f)
+                quadTo(19.6f, 5.0f, 18.5f, 5.7f)
                 lineTo(9.8f, 10.9f)
-                quadraticBezierTo(8.7f, 12.0f, 9.8f, 13.1f)
+                quadTo(8.7f, 12.0f, 9.8f, 13.1f)
                 lineTo(18.5f, 18.3f)
-                quadraticBezierTo(19.6f, 19.0f, 19.6f, 17.8f)
+                quadTo(19.6f, 19.0f, 19.6f, 17.8f)
                 close()
             }
         }.build()
@@ -114,11 +114,11 @@ object LumenIcons {
             }
             path(fill = SolidColor(Color.Black)) {
                 moveTo(4.4f, 6.2f)
-                quadraticBezierTo(4.4f, 5.0f, 5.5f, 5.7f)
+                quadTo(4.4f, 5.0f, 5.5f, 5.7f)
                 lineTo(14.2f, 10.9f)
-                quadraticBezierTo(15.3f, 12.0f, 14.2f, 13.1f)
+                quadTo(15.3f, 12.0f, 14.2f, 13.1f)
                 lineTo(5.5f, 18.3f)
-                quadraticBezierTo(4.4f, 19.0f, 4.4f, 17.8f)
+                quadTo(4.4f, 19.0f, 4.4f, 17.8f)
                 close()
             }
         }.build()
@@ -131,11 +131,11 @@ object LumenIcons {
         ).apply {
             path(fill = SolidColor(Color.Black)) {
                 moveTo(4.6f, 6.2f)
-                quadraticBezierTo(4.6f, 5.0f, 5.7f, 5.7f)
+                quadTo(4.6f, 5.0f, 5.7f, 5.7f)
                 lineTo(14.0f, 10.9f)
-                quadraticBezierTo(15.1f, 12.0f, 14.0f, 13.1f)
+                quadTo(15.1f, 12.0f, 14.0f, 13.1f)
                 lineTo(5.7f, 18.3f)
-                quadraticBezierTo(4.6f, 19.0f, 4.6f, 17.8f)
+                quadTo(4.6f, 19.0f, 4.6f, 17.8f)
                 close()
             }
             path(fill = SolidColor(Color.Black)) {
@@ -158,24 +158,24 @@ object LumenIcons {
             name = "LumenShuffle", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(3.8f, 6.8f)
                 lineTo(7.6f, 6.8f)
                 curveTo(11.6f, 6.8f, 12.4f, 17.2f, 16.4f, 17.2f)
                 lineTo(19.2f, 17.2f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(16.9f, 14.9f)
                 lineTo(19.4f, 17.2f)
                 lineTo(16.9f, 19.5f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(3.8f, 17.2f)
                 lineTo(7.6f, 17.2f)
                 curveTo(11.6f, 17.2f, 12.4f, 6.8f, 16.4f, 6.8f)
                 lineTo(19.2f, 6.8f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(16.9f, 4.5f)
                 lineTo(19.4f, 6.8f)
                 lineTo(16.9f, 9.1f)
@@ -188,22 +188,22 @@ object LumenIcons {
             name = "LumenLoopAll", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(16.4f, 4.6f)
                 lineTo(19.6f, 7.8f)
                 lineTo(16.4f, 11.0f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(19.6f, 7.8f)
                 lineTo(8.6f, 7.8f)
                 arcTo(3.8f, 3.8f, 0.0f, false, false, 4.8f, 11.6f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(7.6f, 19.4f)
                 lineTo(4.4f, 16.2f)
                 lineTo(7.6f, 13.0f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(4.4f, 16.2f)
                 lineTo(15.4f, 16.2f)
                 arcTo(3.8f, 3.8f, 0.0f, false, false, 19.2f, 12.4f)
@@ -216,27 +216,27 @@ object LumenIcons {
             name = "LumenRepeatOne", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(16.4f, 4.6f)
                 lineTo(19.6f, 7.8f)
                 lineTo(16.4f, 11.0f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(19.6f, 7.8f)
                 lineTo(8.6f, 7.8f)
                 arcTo(3.8f, 3.8f, 0.0f, false, false, 4.8f, 11.6f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(7.6f, 19.4f)
                 lineTo(4.4f, 16.2f)
                 lineTo(7.6f, 13.0f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(4.4f, 16.2f)
                 lineTo(15.4f, 16.2f)
                 arcTo(3.8f, 3.8f, 0.0f, false, false, 19.2f, 12.4f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(10.9f, 10.5f)
                 lineTo(12.1f, 9.5f)
                 lineTo(12.1f, 14.8f)
@@ -249,26 +249,26 @@ object LumenIcons {
             name = "LumenSequential", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(4.0f, 6.2f)
                 lineTo(13.5f, 6.2f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(4.0f, 12.0f)
                 lineTo(13.5f, 12.0f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(4.0f, 17.8f)
                 lineTo(13.5f, 17.8f)
             }
             path(fill = SolidColor(Color.Black)) {
                 moveTo(16.4f, 8.7f)
                 lineTo(20.5f, 11.5f)
-                quadraticBezierTo(21.0f, 12.0f, 20.5f, 12.5f)
+                quadTo(21.0f, 12.0f, 20.5f, 12.5f)
                 lineTo(16.4f, 15.3f)
-                quadraticBezierTo(15.7f, 15.7f, 15.7f, 14.9f)
+                quadTo(15.7f, 15.7f, 15.7f, 14.9f)
                 lineTo(15.7f, 9.1f)
-                quadraticBezierTo(15.7f, 8.3f, 16.4f, 8.7f)
+                quadTo(15.7f, 8.3f, 16.4f, 8.7f)
                 close()
             }
         }.build()
@@ -297,15 +297,15 @@ object LumenIcons {
                 arcTo(1.55f, 1.55f, 0.0f, true, false, 3.45f, 17.6f)
                 close()
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.4f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.4f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(9.6f, 6.4f)
                 lineTo(20.0f, 6.4f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.4f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.4f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(9.6f, 12.0f)
                 lineTo(20.0f, 12.0f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.4f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.4f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(9.6f, 17.6f)
                 lineTo(20.0f, 17.6f)
             }
@@ -317,13 +317,13 @@ object LumenIcons {
             name = "LumenTimer", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(3.7f, 12.0f)
                 arcTo(8.3f, 8.3f, 0.0f, true, false, 20.3f, 12.0f)
                 arcTo(8.3f, 8.3f, 0.0f, true, false, 3.7f, 12.0f)
                 close()
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(12.0f, 7.6f)
                 lineTo(12.0f, 12.2f)
                 lineTo(15.4f, 14.2f)
@@ -344,7 +344,7 @@ object LumenIcons {
                 arcTo(4.2f, 4.2f, 0.0f, false, true, 16.2f, 16.4f)
                 lineTo(10.8f, 16.4f)
                 lineTo(6.4f, 20.3f)
-                quadraticBezierTo(5.5f, 21.0f, 5.6f, 19.9f)
+                quadTo(5.5f, 21.0f, 5.6f, 19.9f)
                 lineTo(6.0f, 16.1f)
                 arcTo(4.2f, 4.2f, 0.0f, false, true, 3.6f, 12.2f)
                 lineTo(3.6f, 8.4f)
@@ -361,38 +361,38 @@ object LumenIcons {
         ).apply {
             path(fill = SolidColor(Color.Black), pathFillType = PathFillType.EvenOdd) {
                 moveTo(9.2f, 5.25f)
-                quadraticBezierTo(10.27f, 4.8f, 10.53f, 3.59f)
-                quadraticBezierTo(10.78f, 2.38f, 12.0f, 2.38f)
-                quadraticBezierTo(13.22f, 2.38f, 13.47f, 3.59f)
-                quadraticBezierTo(13.73f, 4.8f, 14.8f, 5.25f)
-                quadraticBezierTo(15.87f, 5.69f, 16.91f, 5.01f)
-                quadraticBezierTo(17.95f, 4.34f, 18.8f, 5.2f)
-                quadraticBezierTo(19.66f, 6.05f, 18.99f, 7.09f)
-                quadraticBezierTo(18.31f, 8.13f, 18.75f, 9.2f)
-                quadraticBezierTo(19.2f, 10.27f, 20.41f, 10.53f)
-                quadraticBezierTo(21.62f, 10.78f, 21.62f, 12.0f)
-                quadraticBezierTo(21.62f, 13.22f, 20.41f, 13.47f)
-                quadraticBezierTo(19.2f, 13.73f, 18.75f, 14.8f)
-                quadraticBezierTo(18.31f, 15.87f, 18.99f, 16.91f)
-                quadraticBezierTo(19.66f, 17.95f, 18.8f, 18.8f)
-                quadraticBezierTo(17.95f, 19.66f, 16.91f, 18.99f)
-                quadraticBezierTo(15.87f, 18.31f, 14.8f, 18.75f)
-                quadraticBezierTo(13.73f, 19.2f, 13.47f, 20.41f)
-                quadraticBezierTo(13.22f, 21.62f, 12.0f, 21.62f)
-                quadraticBezierTo(10.78f, 21.62f, 10.53f, 20.41f)
-                quadraticBezierTo(10.27f, 19.2f, 9.2f, 18.75f)
-                quadraticBezierTo(8.13f, 18.31f, 7.09f, 18.99f)
-                quadraticBezierTo(6.05f, 19.66f, 5.2f, 18.8f)
-                quadraticBezierTo(4.34f, 17.95f, 5.01f, 16.91f)
-                quadraticBezierTo(5.69f, 15.87f, 5.25f, 14.8f)
-                quadraticBezierTo(4.8f, 13.73f, 3.59f, 13.47f)
-                quadraticBezierTo(2.38f, 13.22f, 2.38f, 12.0f)
-                quadraticBezierTo(2.38f, 10.78f, 3.59f, 10.53f)
-                quadraticBezierTo(4.8f, 10.27f, 5.25f, 9.2f)
-                quadraticBezierTo(5.69f, 8.13f, 5.01f, 7.09f)
-                quadraticBezierTo(4.34f, 6.05f, 5.2f, 5.2f)
-                quadraticBezierTo(6.05f, 4.34f, 7.09f, 5.01f)
-                quadraticBezierTo(8.13f, 5.69f, 9.2f, 5.25f)
+                quadTo(10.27f, 4.8f, 10.53f, 3.59f)
+                quadTo(10.78f, 2.38f, 12.0f, 2.38f)
+                quadTo(13.22f, 2.38f, 13.47f, 3.59f)
+                quadTo(13.73f, 4.8f, 14.8f, 5.25f)
+                quadTo(15.87f, 5.69f, 16.91f, 5.01f)
+                quadTo(17.95f, 4.34f, 18.8f, 5.2f)
+                quadTo(19.66f, 6.05f, 18.99f, 7.09f)
+                quadTo(18.31f, 8.13f, 18.75f, 9.2f)
+                quadTo(19.2f, 10.27f, 20.41f, 10.53f)
+                quadTo(21.62f, 10.78f, 21.62f, 12.0f)
+                quadTo(21.62f, 13.22f, 20.41f, 13.47f)
+                quadTo(19.2f, 13.73f, 18.75f, 14.8f)
+                quadTo(18.31f, 15.87f, 18.99f, 16.91f)
+                quadTo(19.66f, 17.95f, 18.8f, 18.8f)
+                quadTo(17.95f, 19.66f, 16.91f, 18.99f)
+                quadTo(15.87f, 18.31f, 14.8f, 18.75f)
+                quadTo(13.73f, 19.2f, 13.47f, 20.41f)
+                quadTo(13.22f, 21.62f, 12.0f, 21.62f)
+                quadTo(10.78f, 21.62f, 10.53f, 20.41f)
+                quadTo(10.27f, 19.2f, 9.2f, 18.75f)
+                quadTo(8.13f, 18.31f, 7.09f, 18.99f)
+                quadTo(6.05f, 19.66f, 5.2f, 18.8f)
+                quadTo(4.34f, 17.95f, 5.01f, 16.91f)
+                quadTo(5.69f, 15.87f, 5.25f, 14.8f)
+                quadTo(4.8f, 13.73f, 3.59f, 13.47f)
+                quadTo(2.38f, 13.22f, 2.38f, 12.0f)
+                quadTo(2.38f, 10.78f, 3.59f, 10.53f)
+                quadTo(4.8f, 10.27f, 5.25f, 9.2f)
+                quadTo(5.69f, 8.13f, 5.01f, 7.09f)
+                quadTo(4.34f, 6.05f, 5.2f, 5.2f)
+                quadTo(6.05f, 4.34f, 7.09f, 5.01f)
+                quadTo(8.13f, 5.69f, 9.2f, 5.25f)
                 close()
                 moveTo(8.9f, 12.0f)
                 arcTo(3.1f, 3.1f, 0.0f, true, false, 15.1f, 12.0f)
@@ -410,21 +410,21 @@ object LumenIcons {
             path(fill = SolidColor(Color.Black)) {
                 moveTo(12.0f, 3.8f)
                 lineTo(20.5f, 11.0f)
-                quadraticBezierTo(21.1f, 11.6f, 20.3f, 11.6f)
+                quadTo(21.1f, 11.6f, 20.3f, 11.6f)
                 lineTo(18.8f, 11.6f)
                 lineTo(18.8f, 19.2f)
-                quadraticBezierTo(18.8f, 20.4f, 17.6f, 20.4f)
+                quadTo(18.8f, 20.4f, 17.6f, 20.4f)
                 lineTo(14.2f, 20.4f)
                 lineTo(14.2f, 15.4f)
-                quadraticBezierTo(14.2f, 14.2f, 13.0f, 14.2f)
+                quadTo(14.2f, 14.2f, 13.0f, 14.2f)
                 lineTo(11.0f, 14.2f)
-                quadraticBezierTo(9.8f, 14.2f, 9.8f, 15.4f)
+                quadTo(9.8f, 14.2f, 9.8f, 15.4f)
                 lineTo(9.8f, 20.4f)
                 lineTo(6.4f, 20.4f)
-                quadraticBezierTo(5.2f, 20.4f, 5.2f, 19.2f)
+                quadTo(5.2f, 20.4f, 5.2f, 19.2f)
                 lineTo(5.2f, 11.6f)
                 lineTo(3.7f, 11.6f)
-                quadraticBezierTo(2.9f, 11.6f, 3.5f, 11.0f)
+                quadTo(2.9f, 11.6f, 3.5f, 11.0f)
                 close()
             }
         }.build()
@@ -487,10 +487,10 @@ object LumenIcons {
             }
             path(fill = SolidColor(Color.Black)) {
                 moveTo(17.6f, 2.6f)
-                quadraticBezierTo(18.2f, 4.8f, 20.4f, 5.4f)
-                quadraticBezierTo(18.2f, 6.0f, 17.6f, 8.2f)
-                quadraticBezierTo(17.0f, 6.0f, 14.8f, 5.4f)
-                quadraticBezierTo(17.0f, 4.8f, 17.6f, 2.6f)
+                quadTo(18.2f, 4.8f, 20.4f, 5.4f)
+                quadTo(18.2f, 6.0f, 17.6f, 8.2f)
+                quadTo(17.0f, 6.0f, 14.8f, 5.4f)
+                quadTo(17.0f, 4.8f, 17.6f, 2.6f)
                 close()
             }
         }.build()
@@ -521,7 +521,7 @@ object LumenIcons {
             name = "LumenAppearance", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(3.7f, 12.0f)
                 arcTo(8.3f, 8.3f, 0.0f, true, false, 20.3f, 12.0f)
                 arcTo(8.3f, 8.3f, 0.0f, true, false, 3.7f, 12.0f)
@@ -540,13 +540,13 @@ object LumenIcons {
             name = "LumenPlaybackSearch", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.4f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.4f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(3.8f, 10.6f)
                 arcTo(6.8f, 6.8f, 0.0f, true, false, 17.4f, 10.6f)
                 arcTo(6.8f, 6.8f, 0.0f, true, false, 3.8f, 10.6f)
                 close()
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.7f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.7f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(15.7f, 15.7f)
                 lineTo(20.4f, 20.4f)
             }
@@ -554,9 +554,9 @@ object LumenIcons {
                 moveTo(9.3f, 8.3f)
                 lineTo(13.3f, 10.6f)
                 lineTo(9.3f, 12.9f)
-                quadraticBezierTo(8.8f, 13.2f, 8.8f, 12.6f)
+                quadTo(8.8f, 13.2f, 8.8f, 12.6f)
                 lineTo(8.8f, 8.6f)
-                quadraticBezierTo(8.8f, 8.0f, 9.3f, 8.3f)
+                quadTo(8.8f, 8.0f, 9.3f, 8.3f)
                 close()
             }
         }.build()
@@ -605,25 +605,25 @@ object LumenIcons {
             name = "LumenBackupRestore", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(8.6f, 11.4f)
                 lineTo(8.6f, 4.8f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(6.2f, 7.2f)
                 lineTo(8.6f, 4.6f)
                 lineTo(11.0f, 7.2f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(15.4f, 4.8f)
                 lineTo(15.4f, 11.4f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(13.0f, 9.0f)
                 lineTo(15.4f, 11.6f)
                 lineTo(17.8f, 9.0f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(4.0f, 14.6f)
                 lineTo(4.0f, 18.6f)
                 arcTo(1.9f, 1.9f, 0.0f, false, false, 5.9f, 20.5f)
@@ -639,16 +639,16 @@ object LumenIcons {
             name = "LumenUpdateDownload", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.5f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.5f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(12.0f, 3.8f)
                 lineTo(12.0f, 14.4f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.5f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.5f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(7.4f, 10.2f)
                 lineTo(12.0f, 14.8f)
                 lineTo(16.6f, 10.2f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(4.4f, 16.8f)
                 lineTo(4.4f, 18.8f)
                 arcTo(1.9f, 1.9f, 0.0f, false, false, 6.3f, 20.7f)
@@ -754,11 +754,11 @@ object LumenIcons {
             name = "LumenClose", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(6.0f, 6.0f)
                 lineTo(18.0f, 18.0f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(18.0f, 6.0f)
                 lineTo(6.0f, 18.0f)
             }
@@ -770,11 +770,11 @@ object LumenIcons {
             name = "LumenArrowBack", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.5f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.5f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(19.5f, 12.0f)
                 lineTo(5.4f, 12.0f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.5f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.5f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(11.0f, 5.6f)
                 lineTo(4.8f, 12.0f)
                 lineTo(11.0f, 18.4f)
@@ -787,13 +787,13 @@ object LumenIcons {
             name = "LumenSearch", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.4f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.4f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(4.2f, 10.8f)
                 arcTo(6.6f, 6.6f, 0.0f, true, false, 17.4f, 10.8f)
                 arcTo(6.6f, 6.6f, 0.0f, true, false, 4.2f, 10.8f)
                 close()
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.7f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.7f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(15.8f, 15.8f)
                 lineTo(20.4f, 20.4f)
             }
@@ -805,7 +805,7 @@ object LumenIcons {
             name = "LumenCheck", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.7f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.7f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(4.8f, 12.6f)
                 lineTo(9.8f, 17.4f)
                 lineTo(19.2f, 6.8f)
@@ -818,7 +818,7 @@ object LumenIcons {
             name = "LumenRefresh", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(18.8f, 8.6f)
                 arcTo(7.5f, 7.5f, 0.0f, true, true, 12.0f, 4.5f)
             }
@@ -863,9 +863,9 @@ object LumenIcons {
             path(fill = SolidColor(Color.Black), pathFillType = PathFillType.EvenOdd) {
                 moveTo(6.1f, 10.2f)
                 lineTo(6.9f, 19.3f)
-                quadraticBezierTo(7.0f, 20.4f, 8.1f, 20.4f)
+                quadTo(7.0f, 20.4f, 8.1f, 20.4f)
                 lineTo(15.9f, 20.4f)
-                quadraticBezierTo(17.0f, 20.4f, 17.1f, 19.3f)
+                quadTo(17.0f, 20.4f, 17.1f, 19.3f)
                 lineTo(17.9f, 10.2f)
                 close()
                 moveTo(10.0f, 12.4f)
@@ -897,31 +897,31 @@ object LumenIcons {
             name = "LumenDeleteOutline", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(9.6f, 6.4f)
                 lineTo(9.6f, 5.2f)
-                quadraticBezierTo(9.6f, 4.0f, 10.8f, 4.0f)
+                quadTo(9.6f, 4.0f, 10.8f, 4.0f)
                 lineTo(13.2f, 4.0f)
-                quadraticBezierTo(14.4f, 4.0f, 14.4f, 5.2f)
+                quadTo(14.4f, 4.0f, 14.4f, 5.2f)
                 lineTo(14.4f, 6.4f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(4.2f, 6.6f)
                 lineTo(19.8f, 6.6f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(6.4f, 9.4f)
                 lineTo(7.1f, 18.9f)
-                quadraticBezierTo(7.2f, 20.2f, 8.5f, 20.2f)
+                quadTo(7.2f, 20.2f, 8.5f, 20.2f)
                 lineTo(15.5f, 20.2f)
-                quadraticBezierTo(16.8f, 20.2f, 16.9f, 18.9f)
+                quadTo(16.8f, 20.2f, 16.9f, 18.9f)
                 lineTo(17.6f, 9.4f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(10.0f, 12.2f)
                 lineTo(10.2f, 17.4f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(14.0f, 12.2f)
                 lineTo(13.8f, 17.4f)
             }
@@ -933,7 +933,7 @@ object LumenIcons {
             name = "LumenKeyboardArrowRight", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(9.0f, 5.0f)
                 lineTo(16.0f, 12.0f)
                 lineTo(9.0f, 19.0f)
@@ -946,7 +946,7 @@ object LumenIcons {
             name = "LumenKeyboardArrowDown", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(5.0f, 9.0f)
                 lineTo(12.0f, 16.0f)
                 lineTo(19.0f, 9.0f)
@@ -959,7 +959,7 @@ object LumenIcons {
             name = "LumenKeyboardArrowUp", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(5.0f, 15.0f)
                 lineTo(12.0f, 8.0f)
                 lineTo(19.0f, 15.0f)
@@ -972,7 +972,7 @@ object LumenIcons {
             name = "LumenChevronRight", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.9f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.9f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(9.5f, 5.5f)
                 lineTo(15.5f, 12.0f)
                 lineTo(9.5f, 18.5f)
@@ -985,11 +985,11 @@ object LumenIcons {
             name = "LumenAdd", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(12.0f, 5.0f)
                 lineTo(12.0f, 19.0f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(5.0f, 12.0f)
                 lineTo(19.0f, 12.0f)
             }
@@ -1001,7 +1001,7 @@ object LumenIcons {
             name = "LumenRemove", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(5.0f, 12.0f)
                 lineTo(19.0f, 12.0f)
             }
@@ -1013,23 +1013,23 @@ object LumenIcons {
             name = "LumenPlaylistAdd", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(4.0f, 6.4f)
                 lineTo(14.0f, 6.4f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(4.0f, 12.0f)
                 lineTo(14.0f, 12.0f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(4.0f, 17.6f)
                 lineTo(10.0f, 17.6f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.5f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.5f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(17.2f, 14.2f)
                 lineTo(17.2f, 20.0f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.5f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.5f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(14.3f, 17.1f)
                 lineTo(20.1f, 17.1f)
             }
@@ -1093,7 +1093,7 @@ object LumenIcons {
             name = "LumenInfo", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(3.7f, 12.0f)
                 arcTo(8.3f, 8.3f, 0.0f, true, false, 20.3f, 12.0f)
                 arcTo(8.3f, 8.3f, 0.0f, true, false, 3.7f, 12.0f)
@@ -1105,7 +1105,7 @@ object LumenIcons {
                 arcTo(1.5f, 1.5f, 0.0f, true, false, 10.5f, 8.0f)
                 close()
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(12.0f, 11.4f)
                 lineTo(12.0f, 16.8f)
             }
@@ -1117,7 +1117,7 @@ object LumenIcons {
             name = "LumenLock", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(8.2f, 10.6f)
                 lineTo(8.2f, 7.9f)
                 arcTo(3.8f, 3.8f, 0.0f, false, true, 15.8f, 7.9f)
@@ -1157,15 +1157,15 @@ object LumenIcons {
             name = "LumenTune", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(4.0f, 7.0f)
                 lineTo(20.0f, 7.0f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(4.0f, 12.0f)
                 lineTo(20.0f, 12.0f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(4.0f, 17.0f)
                 lineTo(20.0f, 17.0f)
             }
@@ -1207,11 +1207,11 @@ object LumenIcons {
             name = "LumenQueueMusic", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(4.0f, 6.4f)
                 lineTo(15.0f, 6.4f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(4.0f, 11.0f)
                 lineTo(15.0f, 11.0f)
             }
@@ -1279,15 +1279,15 @@ object LumenIcons {
             name = "LumenLyrics", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(5.0f, 6.5f)
                 lineTo(19.0f, 6.5f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(5.0f, 11.0f)
                 lineTo(19.0f, 11.0f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(5.0f, 15.5f)
                 lineTo(12.5f, 15.5f)
             }
@@ -1353,14 +1353,14 @@ object LumenIcons {
             name = "LumenCloudOff", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(7.2f, 18.8f)
                 arcTo(4.5f, 4.5f, 0.0f, false, true, 6.4f, 10.0f)
                 arcTo(6.1f, 6.1f, 0.0f, false, true, 18.1f, 8.8f)
                 arcTo(4.3f, 4.3f, 0.0f, false, true, 17.6f, 18.8f)
                 lineTo(7.2f, 18.8f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.5f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.5f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(4.5f, 4.5f)
                 lineTo(19.5f, 19.5f)
             }
@@ -1372,30 +1372,30 @@ object LumenIcons {
             name = "LumenChecklist", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(3.8f, 6.5f)
                 lineTo(5.4f, 8.1f)
                 lineTo(8.0f, 4.7f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(11.0f, 6.4f)
                 lineTo(20.0f, 6.4f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(3.8f, 12.0f)
                 lineTo(5.4f, 13.6f)
                 lineTo(8.0f, 10.2f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(11.0f, 12.0f)
                 lineTo(20.0f, 12.0f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(3.8f, 17.5f)
                 lineTo(5.4f, 19.1f)
                 lineTo(8.0f, 15.7f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(11.0f, 17.6f)
                 lineTo(20.0f, 17.6f)
             }
@@ -1407,23 +1407,23 @@ object LumenIcons {
             name = "LumenSort", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(4.0f, 6.0f)
                 lineTo(14.5f, 6.0f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(4.0f, 11.0f)
                 lineTo(11.5f, 11.0f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(4.0f, 16.0f)
                 lineTo(8.5f, 16.0f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(17.5f, 5.0f)
                 lineTo(17.5f, 17.8f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(14.8f, 15.2f)
                 lineTo(17.5f, 18.0f)
                 lineTo(20.2f, 15.2f)
@@ -1436,7 +1436,7 @@ object LumenIcons {
             name = "LumenLogout", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(14.0f, 4.5f)
                 lineTo(7.0f, 4.5f)
                 arcTo(2.0f, 2.0f, 0.0f, false, false, 5.0f, 6.5f)
@@ -1444,11 +1444,11 @@ object LumenIcons {
                 arcTo(2.0f, 2.0f, 0.0f, false, false, 7.0f, 19.5f)
                 lineTo(14.0f, 19.5f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.4f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.4f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(10.5f, 12.0f)
                 lineTo(19.4f, 12.0f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.4f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.4f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(16.3f, 8.8f)
                 lineTo(19.6f, 12.0f)
                 lineTo(16.3f, 15.2f)
@@ -1461,7 +1461,7 @@ object LumenIcons {
             name = "LumenMyLocation", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(5.6f, 12.0f)
                 arcTo(6.4f, 6.4f, 0.0f, true, false, 18.4f, 12.0f)
                 arcTo(6.4f, 6.4f, 0.0f, true, false, 5.6f, 12.0f)
@@ -1473,19 +1473,19 @@ object LumenIcons {
                 arcTo(2.2f, 2.2f, 0.0f, true, false, 9.8f, 12.0f)
                 close()
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.4f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.4f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(12.0f, 2.8f)
                 lineTo(12.0f, 5.6f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.4f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.4f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(12.0f, 18.4f)
                 lineTo(12.0f, 21.2f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.4f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.4f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(2.8f, 12.0f)
                 lineTo(5.6f, 12.0f)
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.4f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.4f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(18.4f, 12.0f)
                 lineTo(21.2f, 12.0f)
             }
@@ -1497,7 +1497,7 @@ object LumenIcons {
             name = "LumenHeadphones", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.5f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.5f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(5.2f, 17.2f)
                 lineTo(5.2f, 13.2f)
                 arcTo(6.8f, 6.8f, 0.0f, false, true, 18.8f, 13.2f)
@@ -1567,7 +1567,7 @@ object LumenIcons {
             name = "LumenHistory", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(5.0f, 10.8f)
                 arcTo(7.4f, 7.4f, 0.0f, true, true, 6.6f, 17.4f)
             }
@@ -1577,7 +1577,7 @@ object LumenIcons {
                 lineTo(8.9f, 10.1f)
                 close()
             }
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(12.0f, 8.2f)
                 lineTo(12.0f, 12.4f)
                 lineTo(15.0f, 14.2f)
@@ -1646,7 +1646,7 @@ object LumenIcons {
             name = "LumenChatBubbleOutline", defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeLineJoin.Round) {
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2.3f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
                 moveTo(7.8f, 4.2f)
                 lineTo(16.2f, 4.2f)
                 arcTo(4.2f, 4.2f, 0.0f, false, true, 20.4f, 8.4f)
@@ -1654,7 +1654,7 @@ object LumenIcons {
                 arcTo(4.2f, 4.2f, 0.0f, false, true, 16.2f, 16.4f)
                 lineTo(10.8f, 16.4f)
                 lineTo(6.4f, 20.3f)
-                quadraticBezierTo(5.5f, 21.0f, 5.6f, 19.9f)
+                quadTo(5.5f, 21.0f, 5.6f, 19.9f)
                 lineTo(6.0f, 16.1f)
                 arcTo(4.2f, 4.2f, 0.0f, false, true, 3.6f, 12.2f)
                 lineTo(3.6f, 8.4f)
