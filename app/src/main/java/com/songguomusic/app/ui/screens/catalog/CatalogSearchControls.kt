@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.catalog
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import com.songguomusic.app.ui.theme.SongText as Text
 
 import com.songguomusic.app.ui.theme.songTextColor
@@ -15,9 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -91,7 +90,7 @@ internal fun CatalogCardToolbar(
                 },
             )
             PageGlassIconButton(onClick = close) {
-                Icon(Icons.Filled.Close, "关闭搜索", Modifier.size(PageHeaderMetrics.IconSize), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(LumenIcons.Close, "关闭搜索", Modifier.size(PageHeaderMetrics.IconSize), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
             Column(Modifier.weight(1f)) {
@@ -101,7 +100,7 @@ internal fun CatalogCardToolbar(
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
             if (onSearchActiveChange != null) PageGlassIconButton(onClick = { onSearchActiveChange(true) }) {
-                Icon(Icons.Filled.Search, placeholder, Modifier.size(PageHeaderMetrics.IconSize), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(LumenIcons.Search, placeholder, Modifier.size(PageHeaderMetrics.IconSize), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             actions()
         }

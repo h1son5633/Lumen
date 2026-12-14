@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.home
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -11,8 +13,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -77,7 +77,7 @@ internal fun ArchiveSearchPanel(keyword: String, onKeyword: (String) -> Unit,
             label = { Text("歌名或歌手") }, singleLine = true, shape = RoundedCornerShape(20.dp))
         TextButton(onExpand, Modifier.heightIn(min = 48.dp).testTag("archive_search_filters")) {
             Text("日期与来源")
-            Icon(Icons.Rounded.ExpandMore, null, Modifier.padding(start = 6.dp).size(18.dp))
+            Icon(LumenIcons.KeyboardArrowDown, null, Modifier.padding(start = 6.dp).size(18.dp))
         }
         AnimatedVisibility(expanded, enter = fadeIn(motion.fade()) + expandVertically(motion.surface()),
             exit = fadeOut(motion.fade()) + shrinkVertically(motion.surface())) {

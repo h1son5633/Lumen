@@ -10,8 +10,6 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
@@ -237,7 +235,7 @@ internal fun ArchiveDetailHost(
                         Text(title(session.target), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
                         GlassIconButton(onClick = { controller.close(session) }, enabled = interactive,
                             modifier = Modifier.size(48.dp).testTag("archive_detail_close")) {
-                            Icon(Icons.Rounded.Close, "关闭详情")
+                            Icon(LumenIcons.Close, "关闭详情")
                         }
                     }
                     Box(Modifier.weight(1f).fillMaxWidth()) { content(session) }

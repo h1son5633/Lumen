@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.playlist
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import com.songguomusic.app.ui.theme.SongText as Text
 
 import androidx.activity.compose.BackHandler
@@ -9,11 +11,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Checklist
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.PlaylistAdd
-import androidx.compose.material.icons.filled.QueueMusic
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -168,9 +165,9 @@ internal fun PlaylistBatchBar(
                 .onboardingAnchor("playlist_batch_btn", enabled = !active && visibleSongs.isNotEmpty())
                 .graphicsLayer { alpha = 1f - referenceCardSmoothPhase(progress.value, .03f, .34f) },
                 contentAlignment = Alignment.Center) {
-                if (!active) PlaylistBatchIcon(Icons.Filled.Checklist, "批量操作", "playlist_batch_enter",
+                if (!active) PlaylistBatchIcon(LumenIcons.Checklist, "批量操作", "playlist_batch_enter",
                     enabled = nearClosed && visibleSongs.isNotEmpty() && !busy, onClick = selection::start)
-                else Icon(Icons.Filled.Checklist, null, Modifier.size(PageHeaderMetrics.IconSize))
+                else Icon(LumenIcons.Checklist, null, Modifier.size(PageHeaderMetrics.IconSize))
             }
             if (active || showBatchControls) {
                 val acceptsInput = active && nearOpen
@@ -213,11 +210,11 @@ internal fun PlaylistBatchBar(
                     verticalAlignment = Alignment.CenterVertically) {
                     val enableActions = acceptsInput && !busy && selection.selectedCount > 0
                     val iconSize = Modifier.width(slotWidth).height(touchSize)
-                    PlaylistBatchIcon(Icons.Filled.QueueMusic, "下一首播放", "playlist_batch_next",
+                    PlaylistBatchIcon(LumenIcons.QueueMusic, "下一首播放", "playlist_batch_next",
                         enableActions, onPlayNext, iconSize)
-                    PlaylistBatchIcon(Icons.Filled.PlaylistAdd, "收藏到歌单", "playlist_batch_collect",
+                    PlaylistBatchIcon(LumenIcons.PlaylistAdd, "收藏到歌单", "playlist_batch_collect",
                         enableActions, onCollect, iconSize, trackSource = true)
-                    if (canRemove) PlaylistBatchIcon(Icons.Filled.DeleteOutline,
+                    if (canRemove) PlaylistBatchIcon(LumenIcons.DeleteOutline,
                         if (removeFromFavorites) "取消收藏" else "删除", "playlist_batch_remove",
                         enableActions, onRemove, iconSize, trackSource = removeFromFavorites)
                 }
@@ -239,9 +236,9 @@ private fun PlaylistSelectAllGlyph(allSelected: Boolean, label: String) {
     }
     Canvas(Modifier.size(PageHeaderMetrics.IconSize).semantics { contentDescription = label }) {
         val unit = size.minDimension / 24f
-        val stroke = Stroke(1.65f * unit, cap = StrokeCap.Round)
+        val stroke = Stroke(2.1f * unit, cap = StrokeCap.Round)
         withTransform({ scale(unit, unit, pivot = Offset.Zero) }) {
-            drawPath(rear, color.copy(alpha = color.alpha * .72f), style = Stroke(1.65f, cap = StrokeCap.Round))
+            drawPath(rear, color.copy(alpha = color.alpha * .72f), style = Stroke(2.1f, cap = StrokeCap.Round))
         }
         drawRoundRect(color, Offset(3.5f * unit, 6.5f * unit), Size(13.7f * unit, 14f * unit),
             CornerRadius(2.5f * unit), style = stroke)
@@ -250,7 +247,7 @@ private fun PlaylistSelectAllGlyph(allSelected: Boolean, label: String) {
             drawCircle(color, 1.25f * unit, Offset(7.4f * unit, line * unit),
                 style = if (allSelected) Fill else Stroke(1.20f * unit))
             drawLine(color, Offset(10.4f * unit, line * unit), Offset(14.0f * unit, line * unit),
-                strokeWidth = 1.45f * unit, cap = StrokeCap.Round)
+                strokeWidth = 2.0f * unit, cap = StrokeCap.Round)
         }
     }
 }

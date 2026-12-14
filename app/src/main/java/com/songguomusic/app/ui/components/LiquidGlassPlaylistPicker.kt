@@ -49,12 +49,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -908,13 +902,13 @@ private fun PlaylistSelectionHeader(
         if (onRefresh != null) {
             IconButton(onClick = onRefresh, enabled = refreshEnabled, trackSource = false,
                 modifier = Modifier.size(PageHeaderMetrics.TouchSize).testTag("collect_playlist_refresh")) {
-                Icon(Icons.Filled.Refresh, stringResource(R.string.refresh_playlist), Modifier.size(PageHeaderMetrics.IconSize),
+                Icon(LumenIcons.Refresh, stringResource(R.string.refresh_playlist), Modifier.size(PageHeaderMetrics.IconSize),
                     tint = colors.onSurfaceVariant.copy(alpha = if (refreshEnabled) .76f else .38f))
             }
         }
         IconButton(onClick = onDismiss, enabled = dismissEnabled,
             modifier = Modifier.size(PageHeaderMetrics.TouchSize).testTag("collect_playlist_close")) {
-            Icon(Icons.Filled.Close, "关闭", Modifier.size(PageHeaderMetrics.IconSize),
+            Icon(LumenIcons.Close, "关闭", Modifier.size(PageHeaderMetrics.IconSize),
                 tint = colors.onSurfaceVariant.copy(alpha = .76f))
         }
     }
@@ -942,7 +936,7 @@ private fun PlaylistPickerHeader(
         IconButton(onClick = { onNavigateBack?.invoke() }, enabled = dismissEnabled && onNavigateBack != null,
             modifier = Modifier.size(40.dp)) {
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                imageVector = LumenIcons.ArrowBack,
                 contentDescription = "返回上一级",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.76f),
                 modifier = Modifier.size(20.dp),
@@ -1028,7 +1022,7 @@ private fun PlaylistPickerHeader(
         }
         IconButton(onClick = onDismiss, enabled = dismissEnabled, modifier = Modifier.size(40.dp)) {
             Icon(
-                imageVector = Icons.Filled.Close,
+                imageVector = LumenIcons.Close,
                 contentDescription = "关闭",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.76f),
                 modifier = Modifier.size(20.dp),
@@ -1080,7 +1074,7 @@ private fun PlaylistPickerRow(
             }
         }
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            imageVector = LumenIcons.KeyboardArrowRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .65f),
             modifier = Modifier.size(20.dp),
@@ -1118,7 +1112,7 @@ private fun PlaylistPickerLeading(item: PlaylistPickerItem) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = Icons.Filled.Add,
+                imageVector = LumenIcons.Add,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.size(23.dp),

@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.catalog
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import com.songguomusic.app.ui.theme.SongText as Text
 
 import com.songguomusic.app.ui.components.GlassDropdownMenuItem as DropdownMenuItem
@@ -15,10 +17,6 @@ import com.songguomusic.app.ui.motion.trackSurfaceSource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Album
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -449,7 +447,7 @@ fun CatalogSongMenuItems(song: Song, onDismiss: () -> Unit, includeComments: Boo
     DropdownMenuItem(
         // Keep the clicked row alive while resolution and the actual child expansion run.
         opensCatalogSurface = !sameArtist,
-        text = { Text("查看歌手") }, leadingIcon = { Icon(Icons.Filled.Person, null) },
+        text = { Text("查看歌手") }, leadingIcon = { Icon(LumenIcons.User, null) },
         onClick = {
             if (!retainMenu || sameArtist) onDismiss()
             if (!sameArtist) navigation.viewSongArtists(song, returnTarget)
@@ -457,7 +455,7 @@ fun CatalogSongMenuItems(song: Song, onDismiss: () -> Unit, includeComments: Boo
     )
     DropdownMenuItem(
         opensCatalogSurface = !sameAlbum,
-        text = { Text("查看专辑") }, leadingIcon = { Icon(Icons.Filled.Album, null) },
+        text = { Text("查看专辑") }, leadingIcon = { Icon(LumenIcons.Album, null) },
         onClick = {
             if (!retainMenu || sameAlbum) onDismiss()
             if (!sameAlbum) navigation.viewSongAlbum(song, returnTarget)
@@ -471,7 +469,7 @@ internal fun CatalogSongCommentsMenuItem(song: Song, onDismiss: () -> Unit) {
     val navigation = rememberSourceCatalogNavigation()
     val retainMenu = LocalGlassMenuRetainsChildren.current
     DropdownMenuItem(
-        text = { Text("评论区") }, leadingIcon = { Icon(Icons.Filled.ChatBubbleOutline, null) },
+        text = { Text("评论区") }, leadingIcon = { Icon(LumenIcons.ChatBubbleOutline, null) },
         opensChildSurface = true,
         childSurfaceKey = "comments:${song.stableKey}",
         onClick = {

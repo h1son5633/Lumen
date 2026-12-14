@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.mine
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import com.songguomusic.app.ui.components.glassDismissAction
 import com.songguomusic.app.ui.components.glassCommittedAction
 import com.songguomusic.app.ui.components.GlassPanelMotion
@@ -28,10 +30,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -287,7 +285,7 @@ private fun AccountLoginBackIcon(onBack: () -> Unit) {
         .testTag("account_login_back"), trackSource = false, elasticTap = true) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             AccountLoginControlGlass(Modifier.matchParentSize().padding(PageHeaderMetrics.ButtonSurfaceInset))
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回",
+            Icon(LumenIcons.ArrowBack, contentDescription = "返回",
                 modifier = Modifier.size(PageHeaderMetrics.IconSize), tint = MaterialTheme.colorScheme.onSurface)
         }
     }
@@ -299,9 +297,9 @@ private fun AccountQrActions(onRefresh: () -> Unit, onBack: () -> Unit, refreshE
         AccountLoginControlGlass(Modifier.matchParentSize().padding(PageHeaderMetrics.ButtonSurfaceInset)
             .testTag("account_login_qr_glass"))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            AccountQrIcon(Icons.Filled.Refresh, "刷新二维码", "account_login_refresh",
+            AccountQrIcon(LumenIcons.Refresh, "刷新二维码", "account_login_refresh",
                 onClick = onRefresh, enabled = refreshEnabled)
-            AccountQrIcon(Icons.AutoMirrored.Filled.ArrowBack, "返回", "account_login_back", onClick = onBack)
+            AccountQrIcon(LumenIcons.ArrowBack, "返回", "account_login_back", onClick = onBack)
         }
     }
 }
@@ -393,7 +391,7 @@ private fun PlatformLoginChoice(
         Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            imageVector = LumenIcons.KeyboardArrowRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(21.dp),

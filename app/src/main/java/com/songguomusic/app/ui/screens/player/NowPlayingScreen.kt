@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.player
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import com.songguomusic.app.ui.components.ProvideGlassArtworkBackdrop
 import com.songguomusic.app.ui.components.onboardingAnchor
 import com.songguomusic.app.ui.components.demoLiquidGlass
@@ -58,14 +60,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Lyrics
-import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.ChatBubbleOutline
-import androidx.compose.material.icons.rounded.MoreHoriz
 import com.songguomusic.app.ui.components.GlassDropdownMenuItem as DropdownMenuItem
 import androidx.compose.material3.Icon
 import com.songguomusic.app.ui.components.GlassIconButton as IconButton
@@ -1625,7 +1619,7 @@ internal fun PlayerMoreAction(
                         SongRowMoreGlyph(moreVisual, "更多", Modifier.fillMaxSize().then(glyphSource),
                             tint = tint, horizontal = true)
                     }
-                } else Icon(Icons.Rounded.MoreHoriz, contentDescription = "更多", tint = tint, modifier = modifier)
+                } else Icon(LumenIcons.MoreHoriz, contentDescription = "更多", tint = tint, modifier = modifier)
             }
             LiquidGlassDropdownMenu(
                 expanded = menuOpen,
@@ -1654,21 +1648,21 @@ internal fun PlayerMoreAction(
                     DropdownMenuItem(text = { Text("封面与歌词调参") },
                         opensChildSurface = true,
                         childSurfaceKey = emilyKey,
-                        leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
+                        leadingIcon = { Icon(LumenIcons.Tune, contentDescription = null) },
                         onClick = { openChild(emilyKey, openSettings) })
                 }
                 onOpenSleepTimer?.let { openTimer ->
                     DropdownMenuItem(text = { Text(if (timerActive) "定时关闭 · 已开启" else "定时关闭") },
                         opensChildSurface = true,
                         childSurfaceKey = timerKey,
-                        leadingIcon = { Icon(Icons.Filled.Timer, contentDescription = null) },
+                        leadingIcon = { Icon(LumenIcons.Timer, contentDescription = null) },
                         onClick = { openChild(timerKey, openTimer) })
                 }
                 onOpenComments?.let { openComments ->
                     DropdownMenuItem(text = { Text("评论区") },
                         opensChildSurface = true,
                         childSurfaceKey = commentsKey,
-                        leadingIcon = { Icon(Icons.Filled.ChatBubbleOutline, contentDescription = null) },
+                        leadingIcon = { Icon(LumenIcons.ChatBubbleOutline, contentDescription = null) },
                         onClick = { openChild(commentsKey, openComments) })
                 }
                 if (song != null) {
@@ -1678,14 +1672,14 @@ internal fun PlayerMoreAction(
                         text = { Text(stringResource(R.string.add_to_playlist)) },
                         opensChildSurface = true,
                         childSurfaceKey = playlistKey,
-                        leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                        leadingIcon = { Icon(LumenIcons.Add, contentDescription = null) },
                         onClick = { openChild(playlistKey, onAddToPlaylist) },
                     )
                 }
                 if (openPlayerAction) {
                     DropdownMenuItem(
                         text = { Text("打开完整播放器") },
-                        leadingIcon = { Icon(Icons.Filled.Lyrics, contentDescription = null) },
+                        leadingIcon = { Icon(LumenIcons.Lyrics, contentDescription = null) },
                         onClick = {
                             onMenuChange(false)
                             onToggleLyrics()
@@ -1695,7 +1689,7 @@ internal fun PlayerMoreAction(
                 if (song != null) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.remove_from_playlist)) },
-                        leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null) },
+                        leadingIcon = { Icon(LumenIcons.Close, contentDescription = null) },
                         onClick = {
                             onMenuChange(false)
                             onRemoveCurrent()

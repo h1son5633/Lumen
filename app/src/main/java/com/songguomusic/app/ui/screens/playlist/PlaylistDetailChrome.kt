@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.playlist
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import com.songguomusic.app.ui.theme.songTextColor
 import com.songguomusic.app.ui.glass.GlassRenderRole
 import com.songguomusic.app.ui.components.LocalLiquidGlassMaterialMode
@@ -29,12 +31,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Person
 import com.songguomusic.app.ui.components.GlassDropdownMenuItem as DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -67,7 +63,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TextButton
@@ -311,7 +306,7 @@ internal fun PlaylistDetailTopBar(
                 }
             },
         ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回", Modifier.size(PageHeaderMetrics.IconSize))
+            Icon(LumenIcons.ArrowBack, "返回", Modifier.size(PageHeaderMetrics.IconSize))
         }
 
         if (effectiveSearchActive) {
@@ -358,13 +353,13 @@ internal fun PlaylistDetailTopBar(
                     keyboardController?.hide()
                 },
             ) {
-                Icon(Icons.Filled.Close, "关闭搜索", Modifier.size(PageHeaderMetrics.IconSize))
+                Icon(LumenIcons.Close, "关闭搜索", Modifier.size(PageHeaderMetrics.IconSize))
             }
         } else {
             Spacer(Modifier.weight(1f))
             if (showSearch) {
                 IconButton(onClick = { onSearchActiveChange(true) }) {
-                    Icon(Icons.Filled.Search, searchLabel, Modifier.size(PageHeaderMetrics.IconSize))
+                    Icon(LumenIcons.Search, searchLabel, Modifier.size(PageHeaderMetrics.IconSize))
                 }
             }
             if (overflowActions.isNotEmpty()) {
@@ -374,7 +369,7 @@ internal fun PlaylistDetailTopBar(
                     SideEffect { moreVisual.foreground = moreVisual }
                     IconButton(onClick = { overflowExpanded = true }, trackSource = false,
                         modifier = Modifier.surfaceControlSource(moreVisual, listOf(moreKey), 24.dp, embeddedIcon = true)) {
-                        Icon(Icons.Filled.MoreVert, "更多", Modifier.size(PageHeaderMetrics.IconSize))
+                        Icon(LumenIcons.MoreVert, "更多", Modifier.size(PageHeaderMetrics.IconSize))
                     }
                     LiquidGlassDropdownMenu(
                         expanded = overflowExpanded,
@@ -573,7 +568,7 @@ internal fun PlaylistDetailHero(
                     ArtworkImage(uri = accountAvatarUri, fallbackSeed = "account:${source.name}",
                         cornerRadius = 9.dp, modifier = Modifier.size(18.dp).clip(CircleShape))
                 } else if (creator != null) {
-                    Icon(Icons.Filled.Person, contentDescription = "账号头像", Modifier.size(18.dp))
+                    Icon(LumenIcons.User, contentDescription = "账号头像", Modifier.size(18.dp))
                 }
                 if (creator != null) {
                     Text(creator, modifier = Modifier.weight(1f, fill = false),
@@ -893,7 +888,7 @@ internal fun RemotePlaylistDetailScaffold(
                     }
                     hero == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Filled.Cloud, contentDescription = null)
+                            Icon(LumenIcons.Cloud, contentDescription = null)
                             Spacer(Modifier.height(8.dp))
                             Text(unavailableMessage)
                         }

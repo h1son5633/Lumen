@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.home
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import com.songguomusic.app.ui.components.AppNoticeCenter
 
 import androidx.activity.compose.BackHandler
@@ -28,8 +30,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -993,7 +993,7 @@ private fun RecommendationSongList(
                         Modifier.fillMaxWidth().padding(vertical = 56.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Icon(Icons.Filled.CloudOff, contentDescription = null)
+                        Icon(LumenIcons.CloudOff, contentDescription = null)
                         Spacer(Modifier.height(8.dp))
                         Text("这份推荐暂时不可用")
                         Button(onClick = onReload, enabled = refreshEnabled && !refreshing,
@@ -1067,7 +1067,7 @@ private fun RecommendationSongList(
 private fun LoginRequired(source: MusicSource, onOpenMine: () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(Icons.Filled.CloudOff, contentDescription = null)
+            Icon(LumenIcons.CloudOff, contentDescription = null)
             Spacer(Modifier.height(10.dp))
             Text("登录${source.displayName}后获取专属推荐", fontWeight = FontWeight.SemiBold)
             Button(onClick = onOpenMine, modifier = Modifier.padding(top = 14.dp)) { Text("前往我的账号") }

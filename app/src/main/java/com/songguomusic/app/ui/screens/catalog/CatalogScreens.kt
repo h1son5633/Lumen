@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.catalog
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import com.songguomusic.app.ui.motion.contentArrival
 
 import com.songguomusic.app.ui.motion.LocalSongMotion
@@ -38,12 +40,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.automirrored.filled.Sort
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material3.CircularProgressIndicator
 import com.songguomusic.app.ui.components.GlassDropdownMenuItem as DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -138,7 +134,7 @@ internal fun CatalogAlbumArtistLine(
                     Text(artist.name, Modifier.weight(1f, fill = false).songMetadataMarquee(),
                         style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Icon(Icons.Filled.ChevronRight, contentDescription = null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(LumenIcons.ChevronRight, contentDescription = null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (metadataSource != null) {
@@ -477,7 +473,7 @@ private fun CatalogAlbumToolbar(
             IconButton(onClick = { sortMenu = true }, trackSource = false,
                 modifier = Modifier.size(PageHeaderMetrics.TouchSize).surfaceControlSource(visual, listOf(menuKey),
                     cornerRadius = PageHeaderMetrics.TouchSize / 2, embeddedIcon = true)) {
-                Icon(Icons.AutoMirrored.Filled.Sort, "排列方式，当前${sort.label}",
+                Icon(LumenIcons.Sort, "排列方式，当前${sort.label}",
                     Modifier.size(PageHeaderMetrics.IconSize).graphicsLayer {
                         val travel = visual.songRowGlyphTravel?.invoke()
                         val progress = travel?.progress ?: 0f
@@ -498,7 +494,7 @@ private fun CatalogAlbumToolbar(
                 anchorOpensDown = true, sourceShadowElevationDp = 0f, paneTitle = "排列方式") {
                 CatalogAlbumSort.entries.forEach { option ->
                     DropdownMenuItem(text = { Text(option.label) },
-                        trailingIcon = { if (option == sort) Icon(Icons.Filled.Check, "已选中", tint = palette.accent) },
+                        trailingIcon = { if (option == sort) Icon(LumenIcons.Check, "已选中", tint = palette.accent) },
                         modifier = Modifier.semantics { selected = option == sort },
                         onClick = { sortMenu = false; onSort(option) })
                 }
@@ -506,7 +502,7 @@ private fun CatalogAlbumToolbar(
         }
         IconButton(onClick = onToggleLayout, trackSource = false, elasticTap = true,
             modifier = Modifier.size(PageHeaderMetrics.TouchSize)) {
-            Icon(if (grid) Icons.Outlined.ViewAgenda else Icons.Outlined.GridView,
+            Icon(if (grid) LumenIcons.ViewAgenda else LumenIcons.GridView,
                 if (grid) "切换为列表视图" else "切换为网格视图", Modifier.size(PageHeaderMetrics.IconSize), tint = tint)
         }
     }
@@ -556,7 +552,7 @@ private fun CatalogAlbumRow(album: CatalogAlbum, artwork: @Composable (Modifier,
         }
         CatalogCollectionSourceMark(album.source, Modifier.testTag("catalog_album_row_source_mark"))
         Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.ChevronRight, "查看${album.name}", Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(LumenIcons.ChevronRight, "查看${album.name}", Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

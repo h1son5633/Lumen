@@ -38,11 +38,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -469,14 +464,14 @@ internal fun EmilySettingsSheet(
                                             if (acceptsInput()) { edited = true; offset = (offset - 100L).coerceAtLeast(-LYRICS_OFFSET_LIMIT_MS); currentOffsetChange(offset) }
                                         }, enabled = active && offset > -LYRICS_OFFSET_LIMIT_MS,
                                             modifier = Modifier.size(44.dp)) {
-                                            Icon(Icons.Rounded.Remove, "歌词延后 100 毫秒", Modifier.size(19.dp), tint = ink)
+                                            Icon(LumenIcons.Remove, "歌词延后 100 毫秒", Modifier.size(19.dp), tint = ink)
                                         }
                                         Spacer(Modifier.width(6.dp))
                                         EmilyGlassButton(onClick = {
                                             if (acceptsInput()) { edited = true; offset = (offset + 100L).coerceAtMost(LYRICS_OFFSET_LIMIT_MS); currentOffsetChange(offset) }
                                         }, enabled = active && offset < LYRICS_OFFSET_LIMIT_MS,
                                             modifier = Modifier.size(44.dp)) {
-                                            Icon(Icons.Rounded.Add, "歌词提前 100 毫秒", Modifier.size(19.dp), tint = ink)
+                                            Icon(LumenIcons.Add, "歌词提前 100 毫秒", Modifier.size(19.dp), tint = ink)
                                         }
                                     }
                                 }
@@ -856,7 +851,7 @@ private fun EmilyHeaderActionCapsule(
                     .testTag("emily_reset_button"),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Rounded.Refresh, "重置舞台参数", Modifier.size(19.dp), tint = ink.copy(alpha = .90f))
+                Icon(LumenIcons.Refresh, "重置舞台参数", Modifier.size(19.dp), tint = ink.copy(alpha = .90f))
             }
             Box(
                 Modifier.width(UiLayerSpec.ActionCapsuleDividerWidth)
@@ -876,7 +871,7 @@ private fun EmilyHeaderActionCapsule(
                     .testTag("emily_close_button"),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Rounded.Close, "关闭调参面板", Modifier.size(19.dp), tint = ink.copy(alpha = .90f))
+                Icon(LumenIcons.Close, "关闭调参面板", Modifier.size(19.dp), tint = ink.copy(alpha = .90f))
             }
         }
     }

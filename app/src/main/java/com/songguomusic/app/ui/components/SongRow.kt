@@ -12,10 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.PlaylistAdd
 import com.songguomusic.app.ui.components.GlassDropdownMenuItem as DropdownMenuItem
 import androidx.compose.material3.Icon
 import com.songguomusic.app.ui.components.GlassIconButton as IconButton
@@ -153,7 +149,7 @@ fun SongRow(
                     },
                     leadingIcon = {
                         Icon(
-                            imageVector = if (isFavorite) Icons.Filled.FavoriteBorder else Icons.Filled.Favorite,
+                            imageVector = if (isFavorite) LumenIcons.FavoriteOutline else LumenIcons.FavoriteFilled,
                             contentDescription = null,
                             modifier = if (showFavorite) Modifier else Modifier.favoriteCelebration(favoriteFeedback),
                         )
@@ -165,7 +161,7 @@ fun SongRow(
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.add_to_playlist)) },
-                    leadingIcon = { Icon(Icons.Filled.PlaylistAdd, contentDescription = null) },
+                    leadingIcon = { Icon(LumenIcons.PlaylistAdd, contentDescription = null) },
                     opensChildSurface = true,
                     onClick = {
                         menuOpen = false

@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.home
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
@@ -27,8 +29,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -271,7 +271,7 @@ internal fun BoxScope.HomeModuleTray(
                                 style = MaterialTheme.typography.titleMedium,
                             )
                             GlassIconButton(requestDismiss, Modifier.testTag("home_tray_close"), trackSource = false) {
-                                Icon(Icons.Rounded.Close, contentDescription = "关闭添加卡片", tint = ClearGlassInk)
+                                Icon(LumenIcons.Close, contentDescription = "关闭添加卡片", tint = ClearGlassInk)
                             }
                         }
                         val displayedChoices = choicesOnClose ?: choices

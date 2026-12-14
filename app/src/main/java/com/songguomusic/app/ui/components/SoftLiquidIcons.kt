@@ -1,10 +1,10 @@
 package com.songguomusic.app.ui.components
 
 import android.content.res.Resources
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Alignment
 import com.songguomusic.app.ui.motion.LocalSongMotion
@@ -19,26 +19,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.painter.BitmapPainter
-import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.imageResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import com.songguomusic.app.R
-import java.util.WeakHashMap
-import kotlin.coroutines.coroutineContext
-import kotlinx.coroutines.ensureActive
 
 /** 附件原图中的中性珍珠白。 */
 val SoftLiquidPearlWhite = Color(0xFFF6F1E6)
@@ -59,10 +49,9 @@ val SoftLiquidActiveTint: Color
     ) SoftLiquidActiveOnLight else SoftLiquidActiveOnDark
 
 /**
- * 从用户提供的 Soft Liquid 图标总览图中逐个无损提取的公共图标语义。
- *
- * 原图资源保留珍珠质感和内部高光；补充语义使用同材质的静态矢量。
- * 资源本身没有底板或玻璃背景。
+ * 公共图标语义。字形已按苹果 SF Symbols 路数重绘为实心饱满矢量（见 LumenIcons），
+ * 语义与原 Soft Liquid 图标一致；旧珍珠质感位图/矢量资源保留在 res 中未删除，
+ * 代码不再引用，可随时回滚。
  */
 enum class SoftLiquidGlyph {
     PREVIOUS,
@@ -93,11 +82,8 @@ enum class SoftLiquidGlyph {
 }
 
 /**
- * 显示附件原图和沿用珍珠材质补绘的语义矢量，不套用 Material Icon。
- *
- * 默认态不加 ColorFilter，以完整保留原图的珍珠白、高光和柔和暗部。激活态只做颜色
- * 调制，仍保留原始明暗纹理。Alpha 单独作用于整张图，因此时钟指针、Home 门洞和
- * Library 音符等镂空区域始终保持透明。
+ * 显示 LumenIcons 矢量字形，颜色完全由 tint 决定（含 alpha）。
+ * 状态字形（播放/暂停、播放模式）之间沿用原来的权重交叉淡入淡出。
  */
 @Composable
 fun SoftLiquidIcon(
@@ -108,7 +94,7 @@ fun SoftLiquidIcon(
 ) {
     val motion = LocalSongMotion.current
     if (glyph == SoftLiquidGlyph.FAVORITE_OUTLINE || glyph == SoftLiquidGlyph.FAVORITE_FILLED) {
-        SoftLiquidFavoriteIcon(tint, contentDescription, modifier)
+        SoftLiquidFavoriteIcon(glyph, tint, contentDescription, modifier)
         return
     }
     val states = softLiquidStateGlyphs(glyph)
@@ -128,12 +114,15 @@ fun SoftLiquidIcon(
             role = Role.Image
         }
         Box(modifier.then(semantics), contentAlignment = Alignment.Center) {
+            // Sizing child keeps the 24dp intrinsic size when the caller sets none;
+            // state layers match the box so larger caller sizes scale the glyph.
+            SoftLiquidIconImage(glyph, Color.Transparent, null, Modifier.alpha(0f))
             states.forEachIndexed { index, state ->
                 val opacity = {
                     if (motion.animationsEnabled) weights.value[index].coerceIn(0f, 1f)
                     else if (state == glyph) 1f else 0f
                 }
-                SoftLiquidIconImage(state, tint, null, Modifier
+                SoftLiquidIconImage(state, tint, null, Modifier.matchParentSize()
                     // Zero-weight states retain their bounded slot but submit no pixels.
                     .drawWithContent { if (opacity() > 0f) drawContent() }
                     .graphicsLayer { alpha = opacity() })
@@ -142,22 +131,33 @@ fun SoftLiquidIcon(
     } else SoftLiquidIconImage(glyph, tint, contentDescription, modifier)
 }
 
-/** A favorite keeps one image while its tint changes, allocating an animation only on real updates. */
+/**
+ * 收藏图标在描边/实心两态之间交叉淡入淡出，tint 同步插值；
+ * 只在真实变化时分配动画，与原实现一致。
+ */
 @Composable
-private fun SoftLiquidFavoriteIcon(tint: Color, contentDescription: String?, modifier: Modifier) {
-    val targetModulation = if (preservesOriginalSoftLiquidPearl(tint)) Color.White else tint
+private fun SoftLiquidFavoriteIcon(
+    glyph: SoftLiquidGlyph,
+    tint: Color,
+    contentDescription: String?,
+    modifier: Modifier,
+) {
     val targetOpacity = tint.alpha.coerceIn(0f, 1f)
-    var settledModulation by remember { mutableStateOf(targetModulation) }
+    var settledGlyph by remember { mutableStateOf(glyph) }
+    var settledTint by remember { mutableStateOf(tint) }
     var settledOpacity by remember { mutableFloatStateOf(targetOpacity) }
-    var fromModulation by remember { mutableStateOf(targetModulation) }
+    var fromGlyph by remember { mutableStateOf(glyph) }
+    var fromTint by remember { mutableStateOf(tint) }
     var fromOpacity by remember { mutableFloatStateOf(targetOpacity) }
     var transition by remember { mutableStateOf<Animatable<Float, *>?>(null) }
 
-    if (settledModulation != targetModulation || settledOpacity != targetOpacity) {
+    if (settledGlyph != glyph || settledTint != tint || settledOpacity != targetOpacity) {
         val currentProgress = transition?.value ?: 1f
-        fromModulation = lerp(fromModulation, settledModulation, currentProgress)
+        fromGlyph = settledGlyph
+        fromTint = lerp(fromTint, settledTint, currentProgress)
         fromOpacity = fromOpacity + (settledOpacity - fromOpacity) * currentProgress
-        settledModulation = targetModulation
+        settledGlyph = glyph
+        settledTint = tint
         settledOpacity = targetOpacity
         transition = Animatable(0f)
     }
@@ -165,91 +165,68 @@ private fun SoftLiquidFavoriteIcon(tint: Color, contentDescription: String?, mod
     val activeTransition = transition
     if (activeTransition != null) {
         val motion = LocalSongMotion.current
-        LaunchedEffect(activeTransition, settledModulation, settledOpacity) {
+        LaunchedEffect(activeTransition, settledGlyph, settledTint, settledOpacity) {
             activeTransition.animateTo(1f, motion.fade())
-            fromModulation = settledModulation
+            fromGlyph = settledGlyph
+            fromTint = settledTint
             fromOpacity = settledOpacity
             if (transition === activeTransition) transition = null
         }
     }
 
     val progress = activeTransition?.value ?: 1f
-    val modulation = if (activeTransition == null) targetModulation else lerp(fromModulation, settledModulation, progress)
-    val opacity = if (activeTransition == null) targetOpacity else fromOpacity + (settledOpacity - fromOpacity) * progress
-    Image(
-        painter = softLiquidPainter(R.drawable.soft_liquid_favorite),
-        contentDescription = contentDescription,
-        modifier = modifier.alpha(opacity),
-        contentScale = ContentScale.Fit,
-        colorFilter = if (modulation == Color.White) null else
-            ColorFilter.tint(modulation, blendMode = BlendMode.Modulate),
-    )
+    val color = if (activeTransition == null) tint else lerp(fromTint, settledTint, progress)
+    val opacity = if (activeTransition == null) targetOpacity
+        else fromOpacity + (settledOpacity - fromOpacity) * progress
+    val semantics = if (contentDescription == null) Modifier else Modifier.semantics {
+        this.contentDescription = contentDescription
+        role = Role.Image
+    }
+    Box(modifier.then(semantics), contentAlignment = Alignment.Center) {
+        Image(
+            imageVector = lumenVectorFor(settledGlyph),
+            contentDescription = null,
+            modifier = Modifier.alpha(0f),
+            contentScale = ContentScale.Fit,
+        )
+        if (activeTransition != null && fromGlyph != settledGlyph) {
+            Image(
+                imageVector = lumenVectorFor(fromGlyph),
+                contentDescription = null,
+                modifier = Modifier.matchParentSize().alpha(opacity * (1f - progress)),
+                contentScale = ContentScale.Fit,
+                colorFilter = ColorFilter.tint(color.copy(alpha = 1f)),
+            )
+        }
+        Image(
+            imageVector = lumenVectorFor(settledGlyph),
+            contentDescription = null,
+            modifier = Modifier.matchParentSize().alpha(
+                if (activeTransition != null && fromGlyph != settledGlyph) opacity * progress else opacity
+            ),
+            contentScale = ContentScale.Fit,
+            colorFilter = ColorFilter.tint(color.copy(alpha = 1f)),
+        )
+    }
 }
-
-private fun preservesOriginalSoftLiquidPearl(tint: Color): Boolean =
-    tint.red >= 0.94f && tint.green >= 0.92f && tint.blue >= 0.88f
 
 @Composable
 private fun SoftLiquidIconImage(glyph: SoftLiquidGlyph, tint: Color, contentDescription: String?, modifier: Modifier) {
-    val preserveOriginalPearl = preservesOriginalSoftLiquidPearl(tint)
     Image(
-        painter = softLiquidPainter(softLiquidDrawableFor(glyph)),
+        imageVector = lumenVectorFor(glyph),
         contentDescription = contentDescription,
-        modifier = modifier.alpha(tint.alpha.coerceIn(0f, 1f)),
+        modifier = modifier,
         contentScale = ContentScale.Fit,
-        colorFilter = if (preserveOriginalPearl) {
-            null
-        } else {
-            ColorFilter.tint(
-                color = tint,
-                blendMode = BlendMode.Modulate,
-            )
-        },
+        colorFilter = ColorFilter.tint(tint),
     )
 }
 
-private val softLiquidPlaybackArt = intArrayOf(
-    R.drawable.soft_liquid_previous, R.drawable.soft_liquid_next,
-    R.drawable.soft_liquid_play, R.drawable.soft_liquid_pause,
-    R.drawable.soft_liquid_shuffle, R.drawable.soft_liquid_repeat_one,
-    R.drawable.soft_liquid_sequential, R.drawable.soft_liquid_loop_all,
-    R.drawable.soft_liquid_favorite, R.drawable.soft_liquid_queue,
-    R.drawable.soft_liquid_comment,
-)
-private val softLiquidRasterArt = softLiquidPlaybackArt.toSet() + setOf(
-    R.drawable.soft_liquid_timer, R.drawable.soft_liquid_home, R.drawable.soft_liquid_library,
-)
-// These bundled PNGs live in drawable-nodpi. Retain only their pixels per Resources
-// instance, so moving a surface never has to share a Painter's mutable draw state.
-private val softLiquidBitmaps = WeakHashMap<Resources, MutableMap<Int, ImageBitmap>>()
-
-private fun softLiquidBitmap(resources: Resources, @DrawableRes id: Int): ImageBitmap {
-    synchronized(softLiquidBitmaps) { softLiquidBitmaps[resources]?.get(id) }?.let { return it }
-    // Decode outside the lock so an early tap can use the normal synchronous fallback.
-    val bitmap = ImageBitmap.imageResource(resources, id)
-    return synchronized(softLiquidBitmaps) {
-        softLiquidBitmaps.getOrPut(resources) { mutableMapOf() }.getOrPut(id) { bitmap }
-    }
-}
-
-@Composable
-private fun softLiquidPainter(@DrawableRes id: Int): Painter {
-    if (id !in softLiquidRasterArt) return painterResource(id)
-    val resources = LocalResources.current
-    return remember(resources, id) { BitmapPainter(softLiquidBitmap(resources, id)) }
-}
-
-internal suspend fun prepareSoftLiquidPlaybackArtwork(resources: Resources) {
-    for (id in softLiquidPlaybackArt) {
-        coroutineContext.ensureActive()
-        softLiquidBitmap(resources, id)
-    }
-}
-
 /**
- * 附件图标库没有 Settings，因此补充一枚常见的圆润齿轮。资源使用珍珠白到暖灰的
- * 内部渐变，并保留真正透明的中心孔；没有额外底板或边框。
+ * 矢量字形无需预解码；保留入口兼容 AppRoot 的预热调用。
  */
+@Suppress("UNUSED_PARAMETER")
+internal suspend fun prepareSoftLiquidPlaybackArtwork(resources: Resources) = Unit
+
 @Composable
 fun SoftLiquidSettingsIcon(
     contentDescription: String?,
@@ -264,32 +241,30 @@ fun SoftLiquidSettingsIcon(
     )
 }
 
-@DrawableRes
-internal fun softLiquidDrawableFor(glyph: SoftLiquidGlyph): Int = when (glyph) {
-    SoftLiquidGlyph.PREVIOUS -> R.drawable.soft_liquid_previous
-    SoftLiquidGlyph.NEXT -> R.drawable.soft_liquid_next
-    SoftLiquidGlyph.PLAY -> R.drawable.soft_liquid_play
-    SoftLiquidGlyph.PAUSE -> R.drawable.soft_liquid_pause
-    SoftLiquidGlyph.SHUFFLE -> R.drawable.soft_liquid_shuffle
-    SoftLiquidGlyph.REPEAT_ONE -> R.drawable.soft_liquid_repeat_one
-    SoftLiquidGlyph.SEQUENTIAL -> R.drawable.soft_liquid_sequential
-    SoftLiquidGlyph.LOOP_ALL -> R.drawable.soft_liquid_loop_all
-    SoftLiquidGlyph.FAVORITE_OUTLINE,
-    SoftLiquidGlyph.FAVORITE_FILLED -> R.drawable.soft_liquid_favorite
-    SoftLiquidGlyph.QUEUE -> R.drawable.soft_liquid_queue
-    SoftLiquidGlyph.TIMER -> R.drawable.soft_liquid_timer
-    SoftLiquidGlyph.COMMENT -> R.drawable.soft_liquid_comment
-    SoftLiquidGlyph.SETTINGS -> R.drawable.soft_liquid_settings
-    SoftLiquidGlyph.HOME -> R.drawable.soft_liquid_home
-    SoftLiquidGlyph.LIBRARY -> R.drawable.soft_liquid_library
-    SoftLiquidGlyph.IMMERSIVE -> R.drawable.soft_liquid_immersive
-    SoftLiquidGlyph.USER -> R.drawable.soft_liquid_user
-    SoftLiquidGlyph.APPEARANCE -> R.drawable.soft_liquid_appearance
-    SoftLiquidGlyph.PLAYBACK_SEARCH -> R.drawable.soft_liquid_playback_search
-    SoftLiquidGlyph.LISTENING_ARCHIVE -> R.drawable.soft_liquid_listening_archive
-    SoftLiquidGlyph.BACKUP_RESTORE -> R.drawable.soft_liquid_backup_restore
-    SoftLiquidGlyph.UPDATE_DOWNLOAD -> R.drawable.soft_liquid_update_download
-    SoftLiquidGlyph.STATEMENT -> R.drawable.soft_liquid_statement
-    SoftLiquidGlyph.ALBUM -> R.drawable.soft_liquid_album
+internal fun lumenVectorFor(glyph: SoftLiquidGlyph): ImageVector = when (glyph) {
+    SoftLiquidGlyph.PREVIOUS -> LumenIcons.Previous
+    SoftLiquidGlyph.NEXT -> LumenIcons.Next
+    SoftLiquidGlyph.PLAY -> LumenIcons.Play
+    SoftLiquidGlyph.PAUSE -> LumenIcons.Pause
+    SoftLiquidGlyph.SHUFFLE -> LumenIcons.Shuffle
+    SoftLiquidGlyph.REPEAT_ONE -> LumenIcons.RepeatOne
+    SoftLiquidGlyph.SEQUENTIAL -> LumenIcons.Sequential
+    SoftLiquidGlyph.LOOP_ALL -> LumenIcons.LoopAll
+    SoftLiquidGlyph.FAVORITE_OUTLINE -> LumenIcons.FavoriteOutline
+    SoftLiquidGlyph.FAVORITE_FILLED -> LumenIcons.FavoriteFilled
+    SoftLiquidGlyph.QUEUE -> LumenIcons.Queue
+    SoftLiquidGlyph.TIMER -> LumenIcons.Timer
+    SoftLiquidGlyph.COMMENT -> LumenIcons.Comment
+    SoftLiquidGlyph.SETTINGS -> LumenIcons.Settings
+    SoftLiquidGlyph.HOME -> LumenIcons.Home
+    SoftLiquidGlyph.LIBRARY -> LumenIcons.Library
+    SoftLiquidGlyph.IMMERSIVE -> LumenIcons.Immersive
+    SoftLiquidGlyph.USER -> LumenIcons.User
+    SoftLiquidGlyph.APPEARANCE -> LumenIcons.Appearance
+    SoftLiquidGlyph.PLAYBACK_SEARCH -> LumenIcons.PlaybackSearch
+    SoftLiquidGlyph.LISTENING_ARCHIVE -> LumenIcons.ListeningArchive
+    SoftLiquidGlyph.BACKUP_RESTORE -> LumenIcons.BackupRestore
+    SoftLiquidGlyph.UPDATE_DOWNLOAD -> LumenIcons.UpdateDownload
+    SoftLiquidGlyph.STATEMENT -> LumenIcons.Statement
+    SoftLiquidGlyph.ALBUM -> LumenIcons.Album
 }
-

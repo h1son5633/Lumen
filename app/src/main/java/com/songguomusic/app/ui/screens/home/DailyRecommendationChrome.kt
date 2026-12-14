@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.home
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,9 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Album
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -84,13 +83,13 @@ internal fun DailyRecommendationHeader(
                 RecommendationGlassAction(materialAvailable = material != null,
                     enabled = true, onClick = onReturnToShelf, tag = "recommendation_return_to_shelf",
                     surfaceInset = PageHeaderMetrics.ButtonSurfaceInset, elasticTap = true) {
-                    Icon(Icons.Filled.Album, "返回唱片", Modifier.size(PageHeaderMetrics.IconSize), tint = glassInk)
+                    Icon(LumenIcons.Album, "返回唱片", Modifier.size(PageHeaderMetrics.IconSize), tint = glassInk)
                 }
             }
             RecommendationGlassAction(materialAvailable = material != null,
                 enabled = refreshEnabled, onClick = onRefresh, tag = "recommendation_refresh",
                 surfaceInset = PageHeaderMetrics.ButtonSurfaceInset, elasticTap = true) {
-                Icon(Icons.Filled.Refresh, "刷新", Modifier.size(PageHeaderMetrics.IconSize),
+                Icon(LumenIcons.Refresh, "刷新", Modifier.size(PageHeaderMetrics.IconSize),
                     tint = glassInk.copy(alpha = if (refreshEnabled) 1f else .38f))
             }
         }
@@ -107,7 +106,7 @@ internal fun DailyShelfHeader(
     RecommendationHeaderRow(NeteaseRecommendationCollection.DAILY.title, modifier) {
         DailyShelfGlassAction("recommendation_refresh", onRefresh,
             enabled = refreshEnabled, modifier = Modifier.size(PageHeaderMetrics.TouchSize), elasticTap = true) {
-            Icon(Icons.Filled.Refresh, "刷新", Modifier.size(PageHeaderMetrics.IconSize),
+            Icon(LumenIcons.Refresh, "刷新", Modifier.size(PageHeaderMetrics.IconSize),
                 tint = Color.White.copy(alpha = if (refreshEnabled) 1f else .38f))
         }
     }

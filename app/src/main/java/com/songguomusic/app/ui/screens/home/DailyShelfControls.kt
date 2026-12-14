@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.home
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -17,10 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -131,7 +129,7 @@ internal fun DailyShelfMetadata(song: Song, modifier: Modifier = Modifier) {
             }
             if (song.platformData["unplayable_reason"] != null) {
                 Spacer(Modifier.width(7.dp))
-                Icon(Icons.Filled.Lock, "当前账号无播放权益", Modifier.size(15.dp))
+                Icon(LumenIcons.Lock, "当前账号无播放权益", Modifier.size(15.dp))
             }
         }
     }
@@ -203,7 +201,7 @@ internal fun DailyShelfControls(
                 )
                 GlassDropdownMenuItem(
                     text = { Text("添加到歌单") },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, null, Modifier.size(22.dp)) },
+                    leadingIcon = { Icon(LumenIcons.PlaylistAdd, null, Modifier.size(22.dp)) },
                     enabled = !busy && !playBusy,
                     opensChildSurface = true,
                     onClick = {
@@ -303,7 +301,7 @@ internal fun DailyShelfListHint(onShowList: () -> Unit, swipeProgress: () -> Flo
             translationX = (size.width - iconSize.toPx()) * .5f * (1f - introAlpha.value) * direction
             alpha = .76f + .24f * strength
         }, horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.KeyboardArrowUp, null, Modifier.size(iconSize), tint = SoftLiquidPearlWhite)
+            Icon(LumenIcons.KeyboardArrowUp, null, Modifier.size(iconSize), tint = SoftLiquidPearlWhite)
             Text("上滑查看歌曲列表",
                 modifier = Modifier.graphicsLayer { alpha = introAlpha.value }.clearAndSetSemantics { },
                 style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.SansSerif,

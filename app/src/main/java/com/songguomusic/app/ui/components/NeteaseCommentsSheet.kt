@@ -45,11 +45,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -1192,7 +1187,7 @@ private fun CommentAvatar(url: String, fallbackSeed: Long) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = Icons.Rounded.Person,
+            imageVector = LumenIcons.User,
             contentDescription = null,
             tint = CommentsText.copy(alpha = 0.48f),
             modifier = Modifier.size(21.dp),
@@ -1238,7 +1233,7 @@ private fun VoiceCommentChip(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+            imageVector = if (playing) LumenIcons.Pause else LumenIcons.Play,
             contentDescription = when {
                 !playable -> "语音资源暂不可用"
                 playing -> "暂停语音评论"
@@ -1469,7 +1464,7 @@ private fun NeteaseCommentRepliesSheet(
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = dismissWithAnimation, modifier = Modifier.size(38.dp)) {
                     Icon(
-                        imageVector = Icons.Rounded.KeyboardArrowDown,
+                        imageVector = LumenIcons.KeyboardArrowDown,
                         contentDescription = "收起回复",
                         tint = CommentsText.copy(alpha = 0.72f),
                         modifier = Modifier.size(23.dp),

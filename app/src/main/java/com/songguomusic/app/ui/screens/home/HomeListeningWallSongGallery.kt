@@ -1,7 +1,11 @@
 package com.songguomusic.app.ui.screens.home
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.graphics.vector.ImageVector
+
+import com.songguomusic.app.ui.components.LumenIcons
+import com.songguomusic.app.ui.components.SoftLiquidPearlWhite
 
 import android.net.Uri
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -49,7 +53,6 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -525,13 +528,13 @@ private fun WallSongCoverOverlay(
                 modifier = Modifier.size(PageHeaderMetrics.TouchSize).testTag("home_listening_wall_song_play")
                     .semantics { contentDescription = if (playing) "暂停《${title}》" else "播放《${title}》" }) {
                 // Bring the visible icon pair together within two full, separate touch targets.
-                HomeWallPearlIcon(if (playing) R.drawable.soft_liquid_pause else R.drawable.soft_liquid_play,
+                HomeWallPearlIcon(if (playing) LumenIcons.Pause else LumenIcons.Play,
                     Modifier.offset(x = WallSongPlayGlyphEndOffset).size(WallSongTransportGlyphSize))
             }
             GlassIconButton(onClick = onPlayNext, enabled = enabled, trackSource = false, elasticTap = true,
                 modifier = Modifier.size(PageHeaderMetrics.TouchSize).testTag("home_listening_wall_song_play_next")
                     .semantics { contentDescription = "下一首播放《${title}》" }) {
-                HomeWallPearlIcon(R.drawable.soft_liquid_next,
+                HomeWallPearlIcon(LumenIcons.Next,
                     Modifier.offset(x = WallSongNextGlyphEndOffset).size(WallSongTransportGlyphSize))
             }
         }
@@ -559,8 +562,8 @@ private val WallCoverInkEdge = Color.Black.copy(alpha = .82f)
 private val WallCoverGlyphEdge = Color(0xA85B4B43)
 
 @Composable
-internal fun HomeWallPearlIcon(@DrawableRes drawable: Int, modifier: Modifier) {
-    val painter = painterResource(drawable)
+internal fun HomeWallPearlIcon(imageVector: ImageVector, modifier: Modifier) {
+    val painter = rememberVectorPainter(imageVector)
     Box(modifier.drawWithCache {
         val edge = .47.dp.toPx()
         val outline = ColorFilter.tint(WallCoverGlyphEdge)
@@ -571,7 +574,7 @@ internal fun HomeWallPearlIcon(@DrawableRes drawable: Int, modifier: Modifier) {
             translate(left = edge) { with(painter) { draw(glyphSize, colorFilter = outline) } }
             translate(top = -edge) { with(painter) { draw(glyphSize, colorFilter = outline) } }
             translate(top = edge) { with(painter) { draw(glyphSize, colorFilter = outline) } }
-            with(painter) { draw(glyphSize) }
+            with(painter) { draw(glyphSize, colorFilter = ColorFilter.tint(SoftLiquidPearlWhite)) }
         }
     })
 }

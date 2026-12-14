@@ -23,8 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.songguomusic.app.ui.theme.SongText as Text
@@ -259,7 +257,7 @@ internal fun TopLevelSearchChrome(
                         Row(Modifier.fillMaxSize().then(foregroundLayer)
                             .recordSurfaceVisual(searchSourceForeground).padding(horizontal = 14.dp),
                             verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.Search, null, tint = secondaryInk, modifier = Modifier.size(PageHeaderMetrics.IconSize))
+                            Icon(LumenIcons.Search, null, tint = secondaryInk, modifier = Modifier.size(PageHeaderMetrics.IconSize))
                             Spacer(Modifier.width(PageHeaderMetrics.ButtonContentGap))
                             Text(
                                 text = searchPlaceholder(sourceScope.source, sourceScope.pluginName),

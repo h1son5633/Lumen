@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.home
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import com.songguomusic.app.ui.components.chrome.LocalRootArchiveSelectedRim
 import com.songguomusic.app.ui.motion.LocalRootArchiveRetentionSlot
 import com.songguomusic.app.ui.components.chrome.ArchiveRimDrawing
@@ -32,9 +34,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -778,8 +777,8 @@ private fun HomeListeningWallGlyph(
     tint: Color,
 ) {
     val vector = when (glyph) {
-        HomeWallHeaderGlyph.Headphones -> Icons.Rounded.Headphones
-        HomeWallHeaderGlyph.Heart -> Icons.Rounded.Favorite
+        HomeWallHeaderGlyph.Headphones -> LumenIcons.Headphones
+        HomeWallHeaderGlyph.Heart -> LumenIcons.FavoriteFilled
     }
     val painter = rememberVectorPainter(vector)
     val color = remember(tint) { ColorFilter.tint(tint) }
@@ -1434,7 +1433,7 @@ private fun HomeWallSelectedDayVisual(
             }
         }) {
             if (showReplay) {
-                HomeWallPearlIcon(if (dayShowsPause.value) R.drawable.soft_liquid_pause else R.drawable.soft_liquid_play,
+                HomeWallPearlIcon(if (dayShowsPause.value) LumenIcons.Pause else LumenIcons.Play,
                     Modifier.align(Alignment.BottomStart).padding(start = 5.dp, bottom = 4.dp)
                         .size(12.dp).graphicsLayer { alpha = homeWallReplayIconAlpha(progress()) })
             }

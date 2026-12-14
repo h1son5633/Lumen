@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.catalog
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import android.os.Build
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,8 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
@@ -135,7 +135,7 @@ internal fun CatalogDescriptionButton(
                     else Modifier.clearLiquidGlass(CircleShape, role = GlassRenderRole.CONTROL)).clip(CircleShape))
                 Box(Modifier.matchParentSize().then(source.foregroundModifier()), contentAlignment = Alignment.Center) {
                     // The supplied Soft Liquid set has no information glyph.
-                    Icon(Icons.Outlined.Info, contentDescription, Modifier.size(PageHeaderMetrics.IconSize),
+                    Icon(LumenIcons.Info, contentDescription, Modifier.size(PageHeaderMetrics.IconSize),
                         tint = MaterialTheme.colorScheme.onSurface)
                 }
             }

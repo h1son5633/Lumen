@@ -1,10 +1,10 @@
 package com.songguomusic.app.ui.screens.catalog
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import com.songguomusic.app.ui.theme.SongText as Text
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -65,7 +65,7 @@ internal fun CatalogResolvingPage(
         ),
             verticalAlignment = Alignment.CenterVertically) {
             PageGlassIconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回", Modifier.size(PageHeaderMetrics.IconSize))
+                Icon(LumenIcons.ArrowBack, "返回", Modifier.size(PageHeaderMetrics.IconSize))
             }
             Text(if (state.albumRequest) "专辑" else "歌手", Modifier.padding(start = 6.dp), style = MaterialTheme.typography.titleMedium.copy(
                 fontSize = PageHeaderMetrics.CompactTitleSize, lineHeight = PageHeaderMetrics.CompactTitleLineHeight,

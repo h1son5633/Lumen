@@ -16,9 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.songguomusic.app.ui.theme.SongText as Text
@@ -169,7 +166,7 @@ fun NowPlayingQueueStage(
             horizontalPadding = queueHorizontalLayout(QueueDragStyle.NOW_PLAYING).contentPadding,
             trailing = {
                 Icon(
-                    imageVector = Icons.Filled.KeyboardArrowDown,
+                    imageVector = LumenIcons.KeyboardArrowDown,
                     contentDescription = "关闭播放列表",
                     tint = CreamText.copy(alpha = 0.82f),
                     modifier = Modifier
@@ -273,7 +270,7 @@ internal fun AnchoredQueueCard(
                 readabilityParameters = playbackGlassParameters(),
                 trailing = {
                     Icon(
-                        imageVector = Icons.Filled.KeyboardArrowDown,
+                        imageVector = LumenIcons.KeyboardArrowDown,
                         contentDescription = "关闭播放列表",
                         tint = CreamText.copy(alpha = 0.82f),
                         modifier = Modifier
@@ -503,7 +500,7 @@ private fun QueueSongList(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Delete,
+                        imageVector = LumenIcons.Delete,
                         contentDescription = "从队列移除",
                         tint = CreamText.copy(alpha = 0.75f),
                         modifier = Modifier.size(20.dp).offset(x = horizontalLayout.actionGlyphOffset),

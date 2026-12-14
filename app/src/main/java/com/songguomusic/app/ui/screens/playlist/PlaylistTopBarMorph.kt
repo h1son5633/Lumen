@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.playlist
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -9,9 +11,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
@@ -411,7 +410,7 @@ private fun SearchReturningBack(visible: Boolean, onBack: () -> Unit, modifier: 
                 scaleY = scaleX
             }, contentAlignment = Alignment.Center) {
                 TopBarMorphGlass(Modifier.matchParentSize().padding(PageHeaderMetrics.ButtonSurfaceInset))
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回", Modifier.size(PageHeaderMetrics.IconSize))
+                Icon(LumenIcons.ArrowBack, "返回", Modifier.size(PageHeaderMetrics.IconSize))
             }
         }
     }
@@ -495,7 +494,7 @@ internal fun NavigationSearchCapsuleGlyphs(
 ) {
     Box(modifier) {
         // It is the same search glyph throughout the expansion, at native size and opacity.
-        if (showSearch) Icon(Icons.Filled.Search, null,
+        if (showSearch) Icon(LumenIcons.Search, null,
             Modifier.size(PageHeaderMetrics.IconSize).align(Alignment.CenterStart).graphicsLayer {
                 translationX = glyphInsetPx
             })

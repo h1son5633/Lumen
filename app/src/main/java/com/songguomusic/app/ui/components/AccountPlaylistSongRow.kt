@@ -12,11 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.QueueMusic
-import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Lock
 import com.songguomusic.app.ui.components.GlassDropdownMenuItem as DropdownMenuItem
 import androidx.compose.material3.Icon
 import com.songguomusic.app.ui.components.GlassIconButton as IconButton
@@ -97,7 +92,7 @@ fun AccountPlaylistSongRow(
                 if (unavailable) {
                     Spacer(Modifier.width(5.dp))
                     Icon(
-                        Icons.Filled.Lock,
+                        LumenIcons.Lock,
                         contentDescription = "当前账号无播放权益",
                         modifier = Modifier.size(15.dp),
                         tint = MaterialTheme.colorScheme.error,
@@ -164,14 +159,14 @@ fun AccountPlaylistSongRow(
                 referenceChildCards = true) {
                 DropdownMenuItem(
                     text = { Text("下一首播放") },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = null) },
+                    leadingIcon = { Icon(LumenIcons.QueueMusic, contentDescription = null) },
                     enabled = !unavailable,
                     executeImmediately = true,
                     onClick = onPlayNext,
                 )
                 DropdownMenuItem(
                     text = { Text("收藏到歌单") },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, contentDescription = null) },
+                    leadingIcon = { Icon(LumenIcons.PlaylistAdd, contentDescription = null) },
                     opensChildSurface = true,
                     onClick = {
                         menuOpen = false
@@ -182,7 +177,7 @@ fun AccountPlaylistSongRow(
                 if (canRemoveFromCurrent) {
                     DropdownMenuItem(
                         text = { Text("从当前歌单删除") },
-                        leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+                        leadingIcon = { Icon(LumenIcons.Delete, contentDescription = null) },
                         onClick = {
                             menuOpen = false
                             onRemoveFromCurrent()

@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.playlist
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -8,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
 import com.songguomusic.app.ui.components.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
@@ -191,7 +191,7 @@ fun PlaylistScreen(
                                 {
                                     IconButton(onClick = { viewModel.removeSong(song.id) }) {
                                         Icon(
-                                            Icons.Filled.Delete,
+                                            LumenIcons.Delete,
                                             contentDescription = stringResource(R.string.remove_from_playlist),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )

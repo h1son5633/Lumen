@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.catalog
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import android.os.Build
 import android.net.Uri
 import androidx.compose.foundation.layout.Box
@@ -14,9 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -284,7 +283,7 @@ private fun AlbumCollectionInfoCapsule(
                     Box(Modifier.weight(1f).height(PageHeaderMetrics.ButtonSurfaceSize), contentAlignment = Alignment.Center) {
                         when {
                             busy -> CircularProgressIndicator(Modifier.size(19.dp), strokeWidth = 2.dp)
-                            collection.collected == null -> Icon(Icons.Filled.Refresh, null, Modifier.size(PageHeaderMetrics.IconSize),
+                            collection.collected == null -> Icon(LumenIcons.Refresh, null, Modifier.size(PageHeaderMetrics.IconSize),
                                 tint = MaterialTheme.colorScheme.onSurface)
                             else -> SoftLiquidIcon(if (collection.collected) SoftLiquidGlyph.FAVORITE_FILLED
                                 else SoftLiquidGlyph.FAVORITE_OUTLINE,
@@ -294,7 +293,7 @@ private fun AlbumCollectionInfoCapsule(
                         }
                     }
                     Box(Modifier.weight(1f).height(PageHeaderMetrics.ButtonSurfaceSize), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.Info, "专辑介绍", Modifier.size(PageHeaderMetrics.IconSize),
+                        Icon(LumenIcons.Info, "专辑介绍", Modifier.size(PageHeaderMetrics.IconSize),
                             tint = MaterialTheme.colorScheme.onSurface)
                     }
                 }

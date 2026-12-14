@@ -23,8 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -2347,7 +2345,7 @@ internal fun boxBlurArgb(source: IntArray, width: Int, height: Int, radius: Int)
 @Composable
 private fun FallbackNote(iconTint: Color, modifier: Modifier = Modifier, iconSize: Dp = 40.dp) {
     Icon(
-        imageVector = Icons.Filled.MusicNote,
+        imageVector = LumenIcons.MusicNote,
         contentDescription = null,
         tint = iconTint,
         modifier = modifier.size(iconSize),

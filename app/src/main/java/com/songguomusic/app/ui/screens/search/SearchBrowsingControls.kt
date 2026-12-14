@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.search
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,10 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.History
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -81,7 +79,7 @@ internal fun SearchHistoryPanel(
             horizontalArrangement = Arrangement.spacedBy(5.dp),
             verticalAlignment = Alignment.CenterVertically) {
             val tint = ink.copy(alpha = if (canClear) .76f else .32f)
-            Icon(Icons.Outlined.DeleteOutline, null, Modifier.size(17.dp), tint = tint)
+            Icon(LumenIcons.DeleteOutline, null, Modifier.size(17.dp), tint = tint)
             Text("清空", style = MaterialTheme.typography.labelMedium, color = tint,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -92,7 +90,7 @@ internal fun SearchHistoryPanel(
             Row(Modifier.fillMaxWidth().heightIn(min = 44.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.History, null, Modifier.size(19.dp), tint = secondary.copy(alpha = .70f))
+                Icon(LumenIcons.History, null, Modifier.size(19.dp), tint = secondary.copy(alpha = .70f))
                 Text("暂无记录", modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodyMedium, color = secondary)
                 clear()
@@ -108,7 +106,7 @@ internal fun SearchHistoryPanel(
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.Search, null, Modifier.size(16.dp), tint = secondary)
+                        Icon(LumenIcons.Search, null, Modifier.size(16.dp), tint = secondary)
                         Text(query, modifier = Modifier.weight(1f),
                             style = MaterialTheme.typography.labelLarge, color = ink,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)

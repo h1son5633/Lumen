@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.mine
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import com.songguomusic.app.ui.components.LocalCoverBackdrop
 import com.songguomusic.app.ui.components.LocalGlassBackgroundBackdrop
 import com.songguomusic.app.ui.components.LocalGlassDarkInk
@@ -37,12 +39,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.LibraryMusic
 import com.songguomusic.app.ui.components.LiquidGlassDropdownMenu
 import com.songguomusic.app.ui.components.onboardingAnchor
 import com.songguomusic.app.ui.components.GlassDropdownMenuItem as DropdownMenuItem
@@ -325,12 +321,12 @@ internal fun UnifiedPlaylistRow(
                             sourceShadowElevationDp = 0f, songRowFluidMorph = true, referenceChildCards = true) {
                             DropdownMenuItem(
                                 text = { Text("重命名") },
-                                leadingIcon = { Icon(Icons.Filled.Edit, null) },
+                                leadingIcon = { Icon(LumenIcons.Edit, null) },
                                 onClick = { menuExpanded = false; onRename(item) },
                             )
                             DropdownMenuItem(
                                 text = { Text("删除") },
-                                leadingIcon = { Icon(Icons.Filled.Delete, null) },
+                                leadingIcon = { Icon(LumenIcons.Delete, null) },
                                 onClick = { menuExpanded = false; onDelete(item) },
                             )
                         }
@@ -338,7 +334,7 @@ internal fun UnifiedPlaylistRow(
                 }
             } else if (enabled) {
                 Icon(
-                    Icons.Filled.ChevronRight,
+                    LumenIcons.ChevronRight,
                     contentDescription = "打开${item.name}",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -398,8 +394,8 @@ internal fun PlaylistPlaceholderArtwork(
         contentAlignment = Alignment.Center) {
         when {
             localLibrary -> PlatformLogo(MusicSource.LOCAL, Modifier.size(29.dp), null)
-            localFavorites -> Icon(Icons.Filled.Favorite, null, tint = SoftLiquidActiveOnLight, modifier = Modifier.size(26.dp))
-            else -> Icon(Icons.Filled.LibraryMusic, null, tint = Color.White, modifier = Modifier.size(25.dp))
+            localFavorites -> Icon(LumenIcons.FavoriteFilled, null, tint = SoftLiquidActiveOnLight, modifier = Modifier.size(26.dp))
+            else -> Icon(LumenIcons.LibraryMusic, null, tint = Color.White, modifier = Modifier.size(25.dp))
         }
     }
 }

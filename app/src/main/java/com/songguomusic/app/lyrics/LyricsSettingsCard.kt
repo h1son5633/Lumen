@@ -1,5 +1,7 @@
 package com.songguomusic.app.lyrics
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,8 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -200,7 +200,7 @@ private fun LyricsSettingsHeader(title: String, onClose: () -> Unit, enabled: Bo
             style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         GlassIconButton(onClick = onClose, enabled = enabled, trackSource = false,
             modifier = Modifier.size(44.dp).testTag("lyrics_settings_close")) {
-            Icon(Icons.Filled.Close, contentDescription = "关闭歌词设置", tint = SettingsReferenceGlassInk,
+            Icon(LumenIcons.Close, contentDescription = "关闭歌词设置", tint = SettingsReferenceGlassInk,
                 modifier = Modifier.size(20.dp))
         }
     }

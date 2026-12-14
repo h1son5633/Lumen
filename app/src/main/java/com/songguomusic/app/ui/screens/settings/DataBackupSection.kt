@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.settings
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import com.songguomusic.app.ui.theme.SongOutlinedTextField as OutlinedTextField
 
 import com.songguomusic.app.ui.theme.SongText as Text
@@ -19,8 +21,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -301,7 +301,7 @@ private fun BackupPasswordDialog(export: Boolean, onDismiss: () -> Unit, onConfi
                     trackSource = false,
                     elasticTap = true,
                 ) {
-                    Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(24.dp))
+                    Icon(LumenIcons.Check, contentDescription = null, modifier = Modifier.size(24.dp))
                 }
             }
         } else {

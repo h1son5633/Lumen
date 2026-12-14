@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.home
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -21,9 +23,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -190,7 +189,7 @@ internal fun HomeTrayDropSlot(module: HomeModule) {
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Rounded.Add, contentDescription = null, tint = colors.onSurface, modifier = Modifier.size(13.dp))
+            Icon(LumenIcons.Add, contentDescription = null, tint = colors.onSurface, modifier = Modifier.size(13.dp))
             Text("松手放回${module.title()}", style = MaterialTheme.typography.labelMedium,
                 color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -270,7 +269,7 @@ internal fun BoxScope.HomeEditToolbar(
                 modifier = Modifier.align(AbsoluteAlignment.CenterLeft).onGloballyPositioned(onTrayPositioned),
                 touchWidth = trayWidth, surfaceAlpha = controlsAlpha, iconAlpha = iconAlpha, iconTravel = iconTravel,
                 rebound = rebound, interactive = interactive, targeted = trayTargeted)
-            HomeEditIconButton(Icons.Rounded.Check, "完成", "home_edit_done", onDone,
+            HomeEditIconButton(LumenIcons.Check, "完成", "home_edit_done", onDone,
                 modifier = Modifier.align(AbsoluteAlignment.CenterRight), touchWidth = doneWidth, surfaceAlpha = controlsAlpha,
                 iconAlpha = iconAlpha, iconTravel = -iconTravel, rebound = rebound, interactive = interactive)
         }
@@ -398,7 +397,7 @@ internal fun HomeEditEmpty(onAdd: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Rounded.Add, contentDescription = null, tint = ClearGlassInk, modifier = Modifier.size(20.dp))
+            Icon(LumenIcons.Add, contentDescription = null, tint = ClearGlassInk, modifier = Modifier.size(20.dp))
             Text("添加卡片", color = ClearGlassInk, style = MaterialTheme.typography.labelLarge)
         }
     }

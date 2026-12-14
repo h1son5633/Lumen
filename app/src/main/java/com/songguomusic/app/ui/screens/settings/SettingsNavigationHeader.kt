@@ -1,8 +1,8 @@
 package com.songguomusic.app.ui.screens.settings
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -91,7 +91,7 @@ internal fun SettingsNavigationHeader(
         }
         if (showDismiss) {
             GlassIconButton(onClick = onDismiss, enabled = enabled, modifier = Modifier.size(40.dp)) {
-                Icon(Icons.Filled.Close, "关闭", Modifier.size(20.dp),
+                Icon(LumenIcons.Close, "关闭", Modifier.size(20.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .76f))
             }
         }

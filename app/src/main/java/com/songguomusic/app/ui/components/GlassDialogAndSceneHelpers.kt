@@ -29,9 +29,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.ripple.RippleAlpha
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
@@ -735,7 +732,7 @@ internal fun SongRowMoreGlyph(
     tint: Color = LocalContentColor.current,
     horizontal: Boolean = false,
 ) {
-    val glyph = if (horizontal) Icons.Rounded.MoreHoriz else Icons.Filled.MoreVert
+    val glyph = if (horizontal) LumenIcons.MoreHoriz else LumenIcons.MoreVert
     val bounceVersion = visual.embeddedReturnBounceVersion
     val pageCatchScale = if (bounceVersion > 0) {
         remember { androidx.compose.animation.core.Animatable(1f) }.also { anim ->

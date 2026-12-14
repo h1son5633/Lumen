@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.settings
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,8 +26,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -233,7 +233,7 @@ private fun FontColorDialog(
                                 Box(Modifier.size(29.dp).background(swatch, CircleShape)
                                     .border(1.dp, ink.copy(alpha = .16f), CircleShape),
                                     contentAlignment = Alignment.Center) {
-                                    if (selected) Icon(Icons.Filled.Check, contentDescription = null,
+                                    if (selected) Icon(LumenIcons.Check, contentDescription = null,
                                         tint = if (swatch.luminance() > .36f) Color.Black else Color.White,
                                         modifier = Modifier.size(16.dp))
                                 }

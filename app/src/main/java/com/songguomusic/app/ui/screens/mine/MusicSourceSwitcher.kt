@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.mine
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -29,9 +31,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -702,7 +701,7 @@ private fun SourceLogoutButton(
             GlassIconButton(onClick = onArm, enabled = enabled && !confirming,
                 modifier = Modifier.size(44.dp).testTag("source_logout_$rowKey"),
                 trackSource = false, elasticTap = true) {
-                Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "退出${sourceLabel}账号",
+                Icon(LumenIcons.Logout, contentDescription = "退出${sourceLabel}账号",
                     tint = if (enabled) SettingsReferenceGlassInk else SettingsReferenceGlassSecondaryInk,
                     modifier = Modifier.size(20.dp))
             }
@@ -771,7 +770,7 @@ private fun SourceRow(
         }
         if (selected || reserveActionSpace) {
             Box(Modifier.width(24.dp), contentAlignment = Alignment.CenterEnd) {
-                if (selected) Icon(Icons.Filled.Check, contentDescription = "当前音源",
+                if (selected) Icon(LumenIcons.Check, contentDescription = "当前音源",
                     tint = SettingsReferenceGlassInk, modifier = Modifier.size(18.dp))
             }
         }

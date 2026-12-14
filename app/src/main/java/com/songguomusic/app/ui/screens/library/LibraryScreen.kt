@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.library
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -25,12 +27,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -213,7 +209,7 @@ private fun PermissionGate(onRequest: () -> Unit) {
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(
-            imageVector = Icons.Filled.LibraryMusic,
+            imageVector = LumenIcons.LibraryMusic,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(64.dp),
@@ -251,7 +247,7 @@ private fun DrillTopBar(title: String, subtitle: String, onBack: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PageGlassIconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back),
+            Icon(LumenIcons.ArrowBack, contentDescription = stringResource(R.string.back),
                 modifier = Modifier.size(PageHeaderMetrics.IconSize))
         }
         Column(Modifier.padding(start = 6.dp)) {
@@ -318,7 +314,7 @@ private fun MainLibrary(
             }
             PageGlassIconButton(onClick = onRefresh) {
                 Icon(
-                    Icons.Filled.Refresh,
+                    LumenIcons.Refresh,
                     contentDescription = stringResource(R.string.refresh),
                     modifier = Modifier.size(PageHeaderMetrics.IconSize),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -368,7 +364,7 @@ private fun MainLibrary(
                                 label = { Text(stringResource(R.string.favorites_only)) },
                                 leadingIcon = {
                                     Icon(
-                                        if (favoritesOnly) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                                        if (favoritesOnly) LumenIcons.FavoriteFilled else LumenIcons.FavoriteOutline,
                                         contentDescription = null,
                                         modifier = Modifier.size(16.dp),
                                     )

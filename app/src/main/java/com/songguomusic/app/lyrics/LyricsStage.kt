@@ -1,5 +1,7 @@
 package com.songguomusic.app.lyrics
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.updateTransition
@@ -26,8 +28,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.songguomusic.app.ui.components.GlassIconButton as IconButton
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LocalTextStyle
@@ -522,7 +522,7 @@ private fun LyricsFlow(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.MyLocation,
+                        imageVector = LumenIcons.MyLocation,
                         contentDescription = "回到当前歌词",
                         tint = SoftLiquidPearlWhite,
                         modifier = Modifier.size(23.dp),

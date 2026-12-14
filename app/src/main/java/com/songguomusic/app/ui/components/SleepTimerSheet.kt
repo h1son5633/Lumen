@@ -29,10 +29,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -190,7 +186,7 @@ fun SleepTimerSheet(
                                     }
                                 })
                             GlassIconButton(onClick = dismiss, modifier = Modifier.size(44.dp), trackSource = false) {
-                                Icon(Icons.Rounded.Close, "关闭定时面板", Modifier.size(20.dp), tint = TimerSecondaryText)
+                                Icon(LumenIcons.Close, "关闭定时面板", Modifier.size(20.dp), tint = TimerSecondaryText)
                             }
                         }
                         Spacer(Modifier.height(8.dp))
@@ -486,11 +482,11 @@ private fun TimerTimeUnitPicker(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             GlassIconButton(onClick = { onChange(value - 1) }, enabled = enabled && value > 0,
                 modifier = Modifier.size(48.dp), trackSource = false) {
-                Icon(Icons.Rounded.Remove, "$unit 减少", Modifier.size(18.dp), tint = TimerSecondaryText)
+                Icon(LumenIcons.Remove, "$unit 减少", Modifier.size(18.dp), tint = TimerSecondaryText)
             }
             GlassIconButton(onClick = { onChange(value + 1) }, enabled = enabled && value < max,
                 modifier = Modifier.size(48.dp), trackSource = false) {
-                Icon(Icons.Rounded.Add, "$unit 增加", Modifier.size(18.dp), tint = TimerSecondaryText)
+                Icon(LumenIcons.Add, "$unit 增加", Modifier.size(18.dp), tint = TimerSecondaryText)
             }
         }
     }

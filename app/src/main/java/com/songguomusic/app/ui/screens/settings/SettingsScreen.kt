@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.settings
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -32,8 +34,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import com.songguomusic.app.ui.components.GlassSwitch as Switch
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.SwitchDefaults
@@ -763,7 +763,7 @@ private fun NeighborPrefetchSetting(count: Int, onSelect: (Int) -> Unit, enabled
                         Text(neighborPrefetchLabel(option), Modifier.weight(1f),
                             style = valueStyle, color = ink, maxLines = 1, softWrap = false)
                         Box(Modifier.size(16.dp), contentAlignment = Alignment.Center) {
-                            if (selected) Icon(Icons.Filled.Check, contentDescription = null, tint = ink)
+                            if (selected) Icon(LumenIcons.Check, contentDescription = null, tint = ink)
                         }
                     }
                 }

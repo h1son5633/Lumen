@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.mine
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import android.os.Build
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,8 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -288,7 +288,7 @@ private fun LibraryPlaylistCreationHeader(
             elasticTap = true,
             trackSource = false,
         ) {
-            Icon(Icons.Filled.Close, contentDescription = "关闭", tint = MaterialTheme.colorScheme.onSurface)
+            Icon(LumenIcons.Close, contentDescription = "关闭", tint = MaterialTheme.colorScheme.onSurface)
         }
     }
 }

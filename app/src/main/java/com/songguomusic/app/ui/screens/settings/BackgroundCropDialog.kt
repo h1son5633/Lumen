@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.settings
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import android.os.Build
 import android.view.WindowManager
 import androidx.compose.foundation.Canvas
@@ -8,9 +10,6 @@ import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -190,7 +189,7 @@ internal fun BackgroundCropDialog(
                         horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         CropGlassButton(onClick = { if (!currentBusy) dismiss() }, enabled = !busy,
                             modifier = Modifier.size(48.dp).testTag("background_crop_cancel")) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回，放弃本次裁剪", Modifier.size(26.dp))
+                            Icon(LumenIcons.ArrowBack, "返回，放弃本次裁剪", Modifier.size(26.dp))
                         }
                         CropGlassButton(onClick = {
                             if (!currentBusy && frameReady) {
@@ -201,7 +200,7 @@ internal fun BackgroundCropDialog(
                             modifier = Modifier.size(48.dp).testTag("background_crop_confirm")
                                 .semantics { contentDescription = if (busy) "正在保存背景" else "确定，使用裁剪后的背景" }) {
                             if (busy) CircularProgressIndicator(Modifier.size(22.dp), color = Color.White, strokeWidth = 2.dp)
-                            else Icon(Icons.Filled.Check, null, Modifier.size(28.dp))
+                            else Icon(LumenIcons.Check, null, Modifier.size(28.dp))
                         }
                     }
                 }

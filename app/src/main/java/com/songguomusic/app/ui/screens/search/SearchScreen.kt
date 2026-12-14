@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.search
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import com.songguomusic.app.ui.theme.songTextColor
 import com.songguomusic.app.ui.screens.catalog.catalogEntrySource
 
@@ -59,10 +61,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -106,7 +104,6 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -969,7 +966,7 @@ fun SearchScreen(
             ) {
                 IconButton(onClick = onBack) {
                     Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
+                        LumenIcons.ArrowBack,
                         contentDescription = "返回",
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
@@ -982,7 +979,7 @@ fun SearchScreen(
                     },
                     singleLine = true,
                     placeholder = { Text(searchPlaceholder(sourceScope.source, sourceScope.pluginName)) },
-                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                    leadingIcon = { Icon(LumenIcons.Search, contentDescription = null) },
                     trailingIcon = {
                         SearchSourceSelector(
                             selectedSource = sourceScope.source,
@@ -1330,7 +1327,7 @@ internal fun SearchGlassOverlay(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        Icons.Filled.Search,
+                        LumenIcons.Search,
                         contentDescription = null,
                         tint = fieldSecondaryInk,
                         modifier = Modifier.size(PageHeaderMetrics.IconSize),
@@ -2204,7 +2201,7 @@ private fun SearchSongRow(
             IconButton(onClick = onPlayNext, enabled = !busy && canPlayHere,
                 modifier = Modifier.size(SearchResultRowMetrics.NextActionSize)) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_play_next_add),
+                    imageVector = LumenIcons.PlayNext,
                     contentDescription = "下一首播放",
                     modifier = Modifier.size(SearchResultRowMetrics.NextIconSize),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2232,7 +2229,7 @@ private fun SearchSongRow(
                         if (onAddToPlaylist != null) {
                             DropdownMenuItem(
                                 text = { Text("收藏到歌单") },
-                                leadingIcon = { Icon(Icons.Filled.PlaylistAdd, null) },
+                                leadingIcon = { Icon(LumenIcons.PlaylistAdd, null) },
                                 opensChildSurface = true,
                                 onClick = { menuExpanded = false; onAddToPlaylist() },
                             )

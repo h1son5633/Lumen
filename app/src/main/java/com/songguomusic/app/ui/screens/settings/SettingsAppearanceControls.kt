@@ -1,5 +1,7 @@
 package com.songguomusic.app.ui.screens.settings
 
+import com.songguomusic.app.ui.components.LumenIcons
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -19,9 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text as MaterialText
@@ -245,7 +244,7 @@ private fun AnimationSpeedChoices(
                     }
                 }
                 Box(Modifier.size(16.dp), contentAlignment = Alignment.Center) {
-                    if (highlighted) Icon(Icons.Filled.Check, contentDescription = null, tint = ink)
+                    if (highlighted) Icon(LumenIcons.Check, contentDescription = null, tint = ink)
                 }
             }
         }
@@ -300,7 +299,7 @@ internal fun SettingsAppearanceCardHeader(
             elasticTap = true,
             trackSource = false,
         ) {
-            Icon(Icons.Filled.Close, contentDescription = "关闭", tint = MaterialTheme.colorScheme.onSurface)
+            Icon(LumenIcons.Close, contentDescription = "关闭", tint = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
