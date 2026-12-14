@@ -553,8 +553,13 @@ internal fun PlaylistDetailHero(
             heroDetails()
         } else {
             val creator = creatorLabel.takeIf { it.isNotBlank() && it != sourceLabel && it != source.displayName }
-            Row(
+            // 创建者一行，歌曲数/播放次数在它下面另起一行，样式与创建者行一致。
+            Column(
                 Modifier.padding(horizontal = PageCardMetrics.HorizontalPadding).padding(top = 4.dp, bottom = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+            Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
             ) {
@@ -576,13 +581,13 @@ internal fun PlaylistDetailHero(
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (metadataLabel.isNotBlank()) {
-                    Text(if (creator != null) "· $metadataLabel" else metadataLabel,
-                        modifier = Modifier.weight(1f, fill = false),
-                        style = MaterialTheme.typography.bodySmall.withAutoGlassReadability(MaterialTheme.colorScheme.onSurfaceVariant),
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+            }
+            if (metadataLabel.isNotBlank()) {
+                Text(metadataLabel,
+                    style = MaterialTheme.typography.bodySmall.withAutoGlassReadability(MaterialTheme.colorScheme.onSurfaceVariant),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             }
         }
         }
