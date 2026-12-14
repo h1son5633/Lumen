@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.RectangleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material3.Icon
@@ -598,8 +599,8 @@ private suspend fun cachedPlayerArtworkPreview(context: Context, loader: ImageLo
  *
  * 背景是封面颜色的重模糊氛围图以 [ContentScale.Crop] 等比铺满；清晰主封面
  * 以 [ContentScale.Fit] 完整显示为居中的大圆角图，不再上下镜像拼接倒影。
- * 暂停时封面微微缩小、播放时弹回。倒影延伸图的派生代码仍保留给
- * 迷你播放器/沉浸卡片的转场共用，只是播放页不再绘制。
+ * 暂停时封面微微缩小、播放时弹回。静止状态不绘制倒影；进入/退出仍是原仓库的
+ * 缩小转场，转场期间恢复绘制上下镜像倒影与边缘过渡带，落定前淡出。
  */
 @Composable
 fun ImmersiveArtworkBackground(
@@ -807,13 +808,42 @@ fun ImmersiveArtworkBackground(
                     artworkLayout.mainTop.dp.roundToPx(), artworkLayout.mainSize.dp.roundToPx())
                 val clearPaint = mainContainer?.let { playerCoverFitPaintBounds(it,
                     clearSourceSize!!.width, clearSourceSize.height) }
+                // Report the original mirrored-reflection bounds again: joined mirrors are
+                // what selects the original artwork-only shrink transition (cover scales
+                // down into Mini). The static Apple layout draws no reflection; the
+                // foreground only paints it while that transition is running.
+                val visibleTop = artworkLayout.mainTop + (artworkLayout.mainSize - fitted.height) * .5f
+                fun edgePaint(painter: Painter?, topEdge: Boolean): CoverRect? {
+                    val intrinsic = painter?.intrinsicSize ?: return null
+                    if (intrinsic.width <= 0f || intrinsic.height <= 0f) return null
+                    val height = fitted.width * intrinsic.height / intrinsic.width
+                    val widthPx = fitted.width.dp.roundToPx()
+                    val heightPx = height.dp.roundToPx()
+                    val leftPx = ((hostWidth - widthPx) * .5f).roundToInt()
+                    val topPx = (if (topEdge) visibleTop else visibleTop + fitted.height - height).dp.roundToPx()
+                    return playerCoverFitPaintBounds(CoverRect(leftPx.toFloat(), topPx.toFloat(),
+                        (leftPx + widthPx).toFloat(), (topPx + heightPx).toFloat()), intrinsic.width, intrinsic.height)
+                }
+                fun extensionPaint(painter: Painter?, topEdge: Boolean): CoverRect? {
+                    val intrinsic = painter?.intrinsicSize ?: return null
+                    if (intrinsic.width <= 0f || intrinsic.height <= 0f) return null
+                    val requestedHeight = fitted.width * intrinsic.height / intrinsic.width
+                    val widthPx = fitted.width.dp.roundToPx()
+                    val heightPx = minOf(requestedHeight, maxHeight.value).dp.roundToPx()
+                    val leftPx = ((hostWidth - widthPx) * .5f).roundToInt()
+                    val topPx = (if (topEdge) visibleTop - requestedHeight else visibleTop + fitted.height).dp.roundToPx()
+                    return playerCoverFitPaintBounds(CoverRect(leftPx.toFloat(), topPx.toFloat(),
+                        (leftPx + widthPx).toFloat(), (topPx + heightPx).toFloat()), intrinsic.width, intrinsic.height)
+                }
                 if (mainContainer != null && clearPaint != null) PlayerCoverTarget(
                     bounds = clearPaint,
                     container = mainContainer,
                     hostSize = Size(hostWidth.toFloat(), maxHeight.roundToPx().toFloat()),
                     tint = bottomGradientColors.map { (position, color) -> PlayerCoverTintStop(position, color) },
-                    // Apple-style player: no mirrored reflection bounds are reported, so the
-                    // shared-element transition canvas draws only the sharp rounded cover.
+                    topTransitionBounds = edgePaint(currentArtwork?.topTransitionPainter, true),
+                    bottomTransitionBounds = edgePaint(currentArtwork?.bottomTransitionPainter, false),
+                    topExtensionBounds = extensionPaint(currentArtwork?.topExtensionPainter, true),
+                    bottomExtensionBounds = extensionPaint(currentArtwork?.bottomExtensionPainter, false),
                     controlsTop = artworkAreaEndFraction * maxHeight.roundToPx(),
                 ) else null
             }
@@ -877,7 +907,7 @@ fun ImmersiveArtworkBackground(
         val diffusion = LocalArtworkDiffusion.current
         if (currentArtwork == null && outgoingArtwork == null && uri != null && preview != null) {
             ImmersiveArtworkPainterLayer(preview, uri.toString(), screenWidth, screenHeight, artworkLayout,
-                1f, currentOptics.background, 1f, hideSharp = true)
+                1f, currentOptics.background, 1f, hideSharp = true, edgeReveal = { 1f })
         } else if (currentArtwork == null && outgoingArtwork == null && uri != null && diffusion != null) {
             Image(
                 bitmap = diffusion.asImageBitmap(),
@@ -902,6 +932,7 @@ fun ImmersiveArtworkBackground(
                 backgroundOnlyProgress = safeBackgroundProgress,
                 hideSharp = hideSharp,
                 artworkPlaying = artworkPlaying,
+                edgeReveal = { if (coverPresentation?.artworkOnlyScaled == true) coverPresentation.progress() else 1f },
             )
         }
         currentArtwork?.let { artwork ->
@@ -916,6 +947,7 @@ fun ImmersiveArtworkBackground(
                 backgroundOnlyProgress = safeBackgroundProgress,
                 hideSharp = hideSharp,
                 artworkPlaying = artworkPlaying,
+                edgeReveal = { if (coverPresentation?.artworkOnlyScaled == true) coverPresentation.progress() else 1f },
             )
         }
 
@@ -990,6 +1022,7 @@ private fun ImmersiveArtworkPainterLayer(
     backgroundOnlyProgress: Float,
     hideSharp: Boolean,
     artworkPlaying: Boolean = true,
+    edgeReveal: () -> Float = { 1f },
 ) {
     val alignment = artwork.alignment
     val safeBackgroundProgress = backgroundOnlyProgress.coerceIn(0f, 1f)
@@ -1067,6 +1100,8 @@ private fun ImmersiveArtworkPainterLayer(
         )
 
         if (foregroundAlpha <= 0.001f) return@Box
+        // The blurred seam bands overlap the sharp cover. Fade their composite once so the
+        // overlap cannot stay more opaque than the adjacent mirrored pixels mid-transition.
         ImmersiveArtworkForeground(
             artwork = artwork,
             coverUri = coverUri,
@@ -1074,6 +1109,7 @@ private fun ImmersiveArtworkPainterLayer(
             layout = layout,
             hideSharp = hideSharp,
             artworkPlaying = artworkPlaying,
+            edgeReveal = edgeReveal,
             modifier = Modifier.fillMaxSize().graphicsLayer { this.alpha = foregroundAlpha },
         )
     }
@@ -1087,6 +1123,7 @@ private fun ImmersiveArtworkForeground(
     layout: SquareArtworkLayout,
     hideSharp: Boolean,
     artworkPlaying: Boolean,
+    edgeReveal: () -> Float,
     modifier: Modifier,
 ) {
     val painter = artwork.painter
@@ -1095,19 +1132,37 @@ private fun ImmersiveArtworkForeground(
     }
     val mainSize = layout.mainSize.dp
     val mainTop = layout.mainTop.dp
+    // The presentation outlives the transition at rest (progress == 1); only a running
+    // transition owns the cover geometry. At rest the Apple layout applies in full.
+    val transitioning by remember(coverPresentation) {
+        derivedStateOf { coverPresentation != null && coverPresentation.progress() < 1f }
+    }
     // Apple Music: paused artwork shrinks slightly, playing springs back to full size.
-    // Stay unscaled while a shared-element transition owns the cover geometry.
+    // Stay unscaled while the original shrink transition owns the cover geometry.
     val motion = LocalSongMotion.current
     val coverScale by animateFloatAsState(
-        targetValue = if (artworkPlaying || hideSharp || coverPresentation != null) 1f else 0.92f,
+        targetValue = if (artworkPlaying || hideSharp || transitioning) 1f else 0.92f,
         animationSpec = motion.capsuleSurface(artworkPlaying),
         label = "playerArtworkScale",
     )
     Box(modifier) {
         val sourceSize = painter.intrinsicSize
+        val rawFitted = calculateAspectFitDimensions(
+            sourceWidth = sourceSize.width,
+            sourceHeight = sourceSize.height,
+            containerWidth = mainSize.value,
+            containerHeight = mainSize.value,
+        )
         // Portrait covers or sub-pixel rounding must never leave narrow side strips on the player.
         val isPortraitSource = sourceSize.width > 0f && sourceSize.height > 0f && sourceSize.width < sourceSize.height
+        val fittedSource = if (isPortraitSource || rawFitted.width >= mainSize.value - 2f) {
+            rawFitted.copy(
+                width = mainSize.value,
+                height = if (isPortraitSource) mainSize.value else rawFitted.height,
+            )
+        } else rawFitted
         val sharpContentScale = if (isPortraitSource) ContentScale.Crop else ContentScale.Fit
+        val visibleArtworkTop = mainTop.value + (mainSize.value - fittedSource.height) / 2f
         val clearContainer = with(LocalDensity.current) {
             playerCoverSquareContainer(screenWidth.roundToPx(), mainTop.roundToPx(), mainSize.roundToPx())
         }
@@ -1115,6 +1170,22 @@ private fun ImmersiveArtworkForeground(
             playerCoverFitPaintBounds(it, sourceSize.width, sourceSize.height)
         } ?: CoverRect.Zero
         val sharpVisibility = Modifier.graphicsLayer { this.alpha = if (hideSharp) 0f else 1f }
+        // Mirrored reflections belong to the original transition only. They paint at full
+        // strength through the shrink/expand and dissolve in the final 8% of progress so
+        // landing on the static Apple layout (blurred ambient, no reflection) has no pop;
+        // leaving rest they return on the same ramp.
+        fun reflectionAlpha(): Float {
+            if (hideSharp || coverPresentation == null) return 0f
+            val phase = ((1f - coverPresentation.progress()) / .08f).coerceIn(0f, 1f)
+            return phase * phase * (3f - 2f * phase)
+        }
+        val reflectionVisibility = Modifier.graphicsLayer { this.alpha = reflectionAlpha() }
+        // The native bottom reflection follows the live crop edge. The prepared painter,
+        // its size, opacity and Full endpoint remain the original ones.
+        val bottomReflectionVisibility = Modifier.graphicsLayer {
+            this.alpha = reflectionAlpha()
+            translationY = (coverPresentation?.artworkCropBounds()?.bottom ?: clearBounds.bottom) - clearBounds.bottom
+        }
         val frameFeather = remember(artwork.topEdgeFeather, artwork.bottomEdgeFeather) {
             if (artwork.topEdgeFeather > .01f || artwork.bottomEdgeFeather > .01f) Brush.verticalGradient(
                 0.000f to Color.White.copy(alpha = 1f - artwork.topEdgeFeather * .96f),
@@ -1170,6 +1241,59 @@ private fun ImmersiveArtworkForeground(
                 }
             }
         } else Modifier
+        // Original mirrored extensions, restored for the transition only: narrow top/bottom
+        // edge bands mirrored once, each strip carrying a distance-based blur/alpha ramp so
+        // it dissolves into the ambient layer without repeating the cover. The first mirrored
+        // row and the final MainArtwork row share the same source edge; keeping them exactly
+        // adjacent avoids both a duplicated band and a colour jump at the boundary.
+        if (transitioning) {
+            val extensionOverlap = 0f
+            artwork.topExtensionPainter?.let { extensionPainter ->
+                val intrinsic = extensionPainter.intrinsicSize
+                val extensionHeight = if (intrinsic.width > 0f && intrinsic.height > 0f) {
+                    fittedSource.width * intrinsic.height / intrinsic.width
+                } else {
+                    0f
+                }
+                Image(
+                    painter = extensionPainter,
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    alignment = Alignment.Center,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .offset(y = (visibleArtworkTop - extensionHeight + extensionOverlap).dp)
+                        .width(fittedSource.width.dp)
+                        .height(extensionHeight.dp)
+                        .then(reflectionVisibility),
+                )
+            }
+            artwork.bottomExtensionPainter?.let { extensionPainter ->
+                val intrinsic = extensionPainter.intrinsicSize
+                val extensionHeight = if (intrinsic.width > 0f && intrinsic.height > 0f) {
+                    fittedSource.width * intrinsic.height / intrinsic.width
+                } else {
+                    0f
+                }
+                Image(
+                    painter = extensionPainter,
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    alignment = Alignment.Center,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .offset(
+                            y = (
+                                visibleArtworkTop + fittedSource.height - extensionOverlap
+                            ).dp,
+                        )
+                        .width(fittedSource.width.dp)
+                        .height(extensionHeight.dp)
+                        .then(bottomReflectionVisibility),
+                )
+            }
+        }
+
         val frameFeatherModifier = if (frameFeather != null) {
             Modifier
                 .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
@@ -1198,10 +1322,21 @@ private fun ImmersiveArtworkForeground(
                 .graphicsLayer {
                     scaleX = coverScale
                     scaleY = coverScale
-                    if (coverPresentation == null) {
-                        shadowElevation = 24.dp.toPx() * coverScale
-                        shape = RoundedCornerShape(16.dp)
+                    // Static Apple cover is rounded with shadow; during the original
+                    // shrink transition it stays the original square crop, and the
+                    // rounding/shadow ramp in over the final 8% of progress.
+                    val restPhase = if (coverPresentation == null) 1f else {
+                        val phase = ((coverPresentation.progress() - .92f) / .08f).coerceIn(0f, 1f)
+                        phase * phase * (3f - 2f * phase)
+                    }
+                    if (restPhase > 0f) {
+                        shadowElevation = 24.dp.toPx() * coverScale * restPhase
+                        shape = RoundedCornerShape(16.dp * restPhase)
                         clip = true
+                    } else {
+                        shadowElevation = 0f
+                        shape = RectangleShape
+                        clip = false
                     }
                 }
                 .then(sharpVisibility)
@@ -1214,6 +1349,68 @@ private fun ImmersiveArtworkForeground(
                 .then(cropPaintModifier)
                 .then(frameFeatherModifier),
         )
+
+        // Inner edge bands generated together with their mirrored extensions, restored for
+        // the transition only. They begin completely clear on the artwork side and reach the
+        // exact same "near" blur at the shared boundary, so the mirror inherits the
+        // foreground blur instead of starting a new effect. edgeReveal clips them by the
+        // original transition progress, exactly as before.
+        if (transitioning) {
+            artwork.topTransitionPainter?.let { transitionPainter ->
+                val intrinsic = transitionPainter.intrinsicSize
+                val transitionHeight = if (intrinsic.width > 0f && intrinsic.height > 0f) {
+                    fittedSource.width * intrinsic.height / intrinsic.width
+                } else {
+                    0f
+                }
+                Image(
+                    painter = transitionPainter,
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    alignment = Alignment.Center,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .offset(y = visibleArtworkTop.dp)
+                        .width(fittedSource.width.dp)
+                        .height(transitionHeight.dp)
+                        .drawWithContent {
+                            val p = edgeReveal().coerceIn(0f, 1f)
+                            if (p >= 1f) drawContent() else if (p > 0f)
+                                clipRect(bottom = size.height * p) { this@drawWithContent.drawContent() }
+                        }
+                        .then(reflectionVisibility),
+                )
+            }
+            artwork.bottomTransitionPainter?.let { transitionPainter ->
+                val intrinsic = transitionPainter.intrinsicSize
+                val transitionHeight = if (intrinsic.width > 0f && intrinsic.height > 0f) {
+                    fittedSource.width * intrinsic.height / intrinsic.width
+                } else {
+                    0f
+                }
+                Image(
+                    painter = transitionPainter,
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    alignment = Alignment.Center,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .offset(
+                            y = (
+                                visibleArtworkTop + fittedSource.height - transitionHeight
+                            ).dp,
+                        )
+                        .width(fittedSource.width.dp)
+                        .height(transitionHeight.dp)
+                        .drawWithContent {
+                            val p = edgeReveal().coerceIn(0f, 1f)
+                            if (p >= 1f) drawContent() else if (p > 0f)
+                                clipRect(top = size.height * (1f - p)) { this@drawWithContent.drawContent() }
+                        }
+                        .then(bottomReflectionVisibility),
+                )
+            }
+        }
     }
 }
 
