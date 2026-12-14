@@ -210,6 +210,13 @@ private val PlayerUpperStage.usesHomeBackground: Boolean
 internal const val PLAYER_EDGE_ACTION_SLOT_DP = 48f
 internal const val PLAYER_TRANSPORT_ACTION_SLOT_DP = 58f
 internal const val PLAYER_CONTROL_GLYPH_DP = 27f
+// Full-player transport glyphs follow Apple Music proportions: primary largest,
+// previous/next next, edge mode/favorite stay at the small control size above.
+// Slots only widen (height stays 58dp) so the row layout does not move.
+internal const val PLAYER_TRANSPORT_GLYPH_DP = 48f
+internal const val PLAYER_PRIMARY_GLYPH_DP = 54f
+internal const val PLAYER_TRANSPORT_SLOT_WIDTH_DP = 60f
+internal const val PLAYER_PRIMARY_SLOT_WIDTH_DP = 68f
 internal const val PLAYER_EDGE_GLYPH_INSET_DP =
     (PLAYER_EDGE_ACTION_SLOT_DP - PLAYER_CONTROL_GLYPH_DP) / 2f
 
@@ -239,6 +246,10 @@ internal fun playerQueueTitle(queueSource: String, song: Song, playlistKey: Stri
 private val PlayerEdgeActionSlotSize = PLAYER_EDGE_ACTION_SLOT_DP.dp
 private val PlayerTransportActionSlotSize = PLAYER_TRANSPORT_ACTION_SLOT_DP.dp
 private val PlayerControlGlyphSize = PLAYER_CONTROL_GLYPH_DP.dp
+private val PlayerTransportGlyphSize = PLAYER_TRANSPORT_GLYPH_DP.dp
+private val PlayerPrimaryGlyphSize = PLAYER_PRIMARY_GLYPH_DP.dp
+private val PlayerTransportSlotWidth = PLAYER_TRANSPORT_SLOT_WIDTH_DP.dp
+private val PlayerPrimarySlotWidth = PLAYER_PRIMARY_SLOT_WIDTH_DP.dp
 private val PlayerEdgeGlyphInset = PLAYER_EDGE_GLYPH_INSET_DP.dp
 
 private fun Modifier.alignToPlayerStartEdge(): Modifier = offset(x = -PlayerEdgeGlyphInset)
@@ -1398,20 +1409,22 @@ internal fun CorePlaybackControls(
             onClick = onPrevious,
             elasticTap = true,
             enabled = songAvailable,
-            modifier = Modifier.size(if (compact) 40.dp else PlayerTransportActionSlotSize),
+            modifier = if (compact) Modifier.size(40.dp)
+                else Modifier.size(PlayerTransportSlotWidth, PlayerTransportActionSlotSize),
         ) {
             SoftLiquidIcon(
                 glyph = SoftLiquidGlyph.PREVIOUS,
                 contentDescription = "上一首",
                 tint = controlInk.copy(alpha = if (songAvailable) 1f else 0.25f),
-                modifier = Modifier.size(if (compact) 22.dp else PlayerControlGlyphSize),
+                modifier = Modifier.size(if (compact) 22.dp else PlayerTransportGlyphSize),
             )
         }
         IconButton(
             onClick = onTogglePlay,
             elasticTap = true,
             enabled = songAvailable,
-            modifier = Modifier.size(if (compact) 40.dp else PlayerTransportActionSlotSize),
+            modifier = if (compact) Modifier.size(40.dp)
+                else Modifier.size(PlayerPrimarySlotWidth, PlayerTransportActionSlotSize),
         ) {
             if (compact) {
                 SoftLiquidIcon(
@@ -1440,7 +1453,7 @@ internal fun CorePlaybackControls(
                         glyph = if (playing) SoftLiquidGlyph.PAUSE else SoftLiquidGlyph.PLAY,
                         contentDescription = if (playing) "暂停" else "播放",
                         tint = controlInk.copy(alpha = if (songAvailable) 1f else 0.25f),
-                        modifier = Modifier.size(PlayerControlGlyphSize)
+                        modifier = Modifier.size(PlayerPrimaryGlyphSize)
                             .then(if (observePrimaryGlyph == null) Modifier else Modifier.onGloballyPositioned(observePrimaryGlyph)),
                     )
                 }
@@ -1450,13 +1463,14 @@ internal fun CorePlaybackControls(
             onClick = onNext,
             elasticTap = true,
             enabled = songAvailable,
-            modifier = Modifier.size(if (compact) 40.dp else PlayerTransportActionSlotSize),
+            modifier = if (compact) Modifier.size(40.dp)
+                else Modifier.size(PlayerTransportSlotWidth, PlayerTransportActionSlotSize),
         ) {
             SoftLiquidIcon(
                 glyph = SoftLiquidGlyph.NEXT,
                 contentDescription = "下一首",
                 tint = controlInk.copy(alpha = if (songAvailable) 1f else 0.25f),
-                modifier = Modifier.size(if (compact) 22.dp else PlayerControlGlyphSize),
+                modifier = Modifier.size(if (compact) 22.dp else PlayerTransportGlyphSize),
             )
         }
         PlayerEdgeActionSlot(if (compact) 40.dp else PlayerEdgeActionSlotSize) {

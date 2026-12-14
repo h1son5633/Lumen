@@ -414,7 +414,7 @@ internal class PlayerCoverPresentation(
         return PlayerCoverPose(crop, window, 0f)
     }
 
-    /** Reveal original reflection pixels by extending their visible geometry, without a fade. */
+    /** Reveal the shrinking page bounds; outside the cover the blurred ambient fills in. */
     fun artworkRevealBounds(): Rect? {
         if (!artworkOnlyScaled) return null
         val target = renderTarget() ?: renderPageAnchor() ?: return null
@@ -484,18 +484,6 @@ internal fun PlayerCoverTarget.hasJoinedMirrors(): Boolean {
         abs(top.bottom - bounds.top) <= 1f && abs(bottom.top - bounds.bottom) <= 1f
 }
 
-/** Attach prepared reflections to the current image; retain the measured optical endpoint. */
-internal fun playerMirrorBounds(clear: Rect, targetClear: Rect, mirror: Rect, progress: Float, top: Boolean): Rect {
-    val scale = clear.width / targetClear.width
-    val p = progress.coerceIn(0f, 1f)
-    val left = clear.left + (mirror.left - targetClear.left) * scale * p
-    val width = clear.width + (mirror.width - targetClear.width) * scale * p
-    val height = mirror.height * scale
-    val start = if (top) clear.top - height + (mirror.bottom - targetClear.top) * scale * p
-        else clear.bottom + (mirror.top - targetClear.bottom) * scale * p
-    return Rect(left, start, left + width, start + height)
-}
-
 internal val LocalPlayerCoverPresentation = staticCompositionLocalOf<PlayerCoverPresentation?> { null }
 internal val PlayerCoverBoundsKey = SemanticsPropertyKey<Rect>("PlayerCoverPaintBounds")
 internal val PlayerCoverSourceBoundsKey = SemanticsPropertyKey<Rect>("PlayerCoverSourceBounds")
@@ -546,31 +534,6 @@ internal fun PlayerCoverCanvas(presentation: PlayerCoverPresentation, applyTint:
         clipPath.addRoundRect(nativeRect, current.radius, current.radius, Path.Direction.CW)
         drawIntoCanvas { composeCanvas ->
             val canvas = composeCanvas.nativeCanvas
-            val reveal = ((p - .08f) / .68f).coerceIn(0f, 1f).let { it * it * (3f - 2f * it) }
-            fun reflection(bitmap: Bitmap?, measured: Rect?, top: Boolean) {
-                if (bitmap == null || measured == null || reveal <= 0f) return
-                val mirror = playerMirrorBounds(bounds, target.bounds, measured, p, top)
-                val destination = RectF(mirror.left, mirror.top, mirror.right, mirror.bottom)
-                val layer = if (applyTint) canvas.saveLayer(destination, null) else canvas.save()
-                decorationPaint.shader = null
-                decorationPaint.xfermode = null
-                decorationPaint.alpha = (reveal * 255f).roundToInt()
-                canvas.drawBitmap(bitmap, null, destination, decorationPaint)
-                if (applyTint && target.tint.size > 1) {
-                    decorationPaint.alpha = (p * 255f).roundToInt()
-                    decorationPaint.xfermode = preserveImageAlpha
-                    decorationPaint.shader = LinearGradient(0f, 0f, 0f, target.hostSize.height,
-                        target.tint.map { it.color.toArgb() }.toIntArray(),
-                        target.tint.map { it.fraction }.toFloatArray(), Shader.TileMode.CLAMP)
-                    canvas.drawRect(destination, decorationPaint)
-                }
-                decorationPaint.shader = null
-                decorationPaint.xfermode = null
-                decorationPaint.alpha = 255
-                canvas.restoreToCount(layer)
-            }
-            reflection(pixels.topExtension, target.topExtensionBounds, true)
-            reflection(pixels.bottomExtension, target.bottomExtensionBounds, false)
             val outer = canvas.save()
             canvas.clipPath(clipPath)
             val hasFeather = pixels.topEdgeFeather > .01f || pixels.bottomEdgeFeather > .01f
@@ -595,31 +558,10 @@ internal fun PlayerCoverCanvas(presentation: PlayerCoverPresentation, applyTint:
                 canvas.drawRect(0f, 0f, pixels.bitmap.width.toFloat(), pixels.bitmap.height.toFloat(), maskPaint)
             }
             canvas.restoreToCount(imageTransform)
-            val edges = canvas.save()
-            canvas.translate(bounds.left - window.left * scale, bounds.top - window.top * scale)
-            canvas.scale(scale, scale)
-            decorationPaint.shader = null
-            decorationPaint.alpha = (p * 255f).roundToInt()
-            val imageWidth = pixels.bitmap.width.toFloat()
-            val fullScale = target.bounds.width / imageWidth
-            fun edgeInSourceSpace(rect: Rect) = RectF((rect.left - target.bounds.left) / fullScale,
-                (rect.top - target.bounds.top) / fullScale, (rect.right - target.bounds.left) / fullScale,
-                (rect.bottom - target.bounds.top) / fullScale)
-            pixels.topTransition?.let { edge ->
-                target.topTransitionBounds?.let { rect ->
-                    canvas.drawBitmap(edge, null, edgeInSourceSpace(rect), decorationPaint)
-                }
-            }
-            pixels.bottomTransition?.let { edge ->
-                target.bottomTransitionBounds?.let { rect ->
-                    canvas.drawBitmap(edge, null, edgeInSourceSpace(rect), decorationPaint)
-                }
-            }
-            canvas.restoreToCount(edges)
             if (applyTint && target.tint.size > 1) {
                 decorationPaint.alpha = (p * 255f).roundToInt()
-                // The body beneath already has this wash. Tint the masked image and its
-                // inner bands without filling their transparent pixels a second time.
+                // The body beneath already has this wash. Tint the masked image
+                // without filling its transparent pixels a second time.
                 decorationPaint.xfermode = if (hasFeather) preserveImageAlpha else null
                 decorationPaint.shader = LinearGradient(0f, 0f, 0f, target.hostSize.height,
                     target.tint.map { it.color.toArgb() }.toIntArray(),
