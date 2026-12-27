@@ -23,7 +23,11 @@ jobs:
       - name: Build debug APK
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleDebug --stacktrace
+          set -o pipefail
+          ./gradlew :app:assembleDebug --stacktrace 2>&1 | tee /tmp/build.log || {
+            grep -E "^e: |error:|FAILED|What went wrong" -A 3 /tmp/build.log | head -60 | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          }
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
