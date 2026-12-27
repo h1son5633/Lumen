@@ -615,7 +615,7 @@ fun NowPlayingScreen(
                 Modifier
                     .align(Alignment.TopCenter)
                     .statusBarsPadding()
-                    .padding(top = 96.dp, start = 28.dp, end = 28.dp)
+                    .padding(top = 124.dp, start = 28.dp, end = 28.dp)
                     .fillMaxWidth()
                     .aspectRatio(1f)
                     .onboardingAnchor("player_cover"),

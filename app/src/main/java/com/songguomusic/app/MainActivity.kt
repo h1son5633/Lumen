@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.songguomusic.app.data.prefs.AnimationSpeed
 import com.songguomusic.app.data.prefs.FontColorPreference
 import com.songguomusic.app.data.prefs.SettingsRepository
+import com.songguomusic.app.player.PlayerController
 import com.songguomusic.app.ui.AppRoot
 import com.songguomusic.app.ui.theme.MineradioTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -24,6 +25,8 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
     @Inject lateinit var settingsRepository: SettingsRepository
     @Inject lateinit var mainActivityStartState: MainActivityStartState
+    @Inject lateinit var playerController: dagger.Lazy<PlayerController>
+    private var autoPlayTriggeredForActivity = false
     private val refreshRateController by lazy { WindowRefreshRateController(window) }
 
     override fun dump(prefix: String, fd: java.io.FileDescriptor?, writer: java.io.PrintWriter, args: Array<out String>?) {
@@ -38,6 +41,7 @@ class MainActivity : ComponentActivity() {
         androidx.activity.ActivityFlags.isOnBackPressedLifecycleOrderMaintained = false
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        autoPlayTriggeredForActivity = savedInstanceState != null
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             // Edge-to-edge 底部由 Compose 自己绘制，禁止系统补一层导航栏对比色矩形。
             window.isNavigationBarContrastEnforced = false
@@ -76,6 +80,10 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         mainActivityStartState.setStarted(true)
+        if (!autoPlayTriggeredForActivity) {
+            autoPlayTriggeredForActivity = true
+            playerController.get().triggerAutoPlayOnAppLaunch { mainActivityStartState.started.value }
+        }
     }
 
     override fun onResume() {

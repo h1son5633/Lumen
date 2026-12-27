@@ -18,12 +18,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.songguomusic.app.R
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -90,7 +93,15 @@ fun SoftLiquidIcon(
     tint: Color = SoftLiquidPearlWhite,
     contentDescription: String? = null,
     modifier: Modifier = Modifier,
+    originalArtwork: Boolean = false,
 ) {
+    if (originalArtwork) {
+        val drawable = originalSoftLiquidDrawableFor(glyph)
+        if (drawable != null) {
+            SoftLiquidOriginalIconImage(drawable, tint, contentDescription, modifier)
+            return
+        }
+    }
     val motion = LocalSongMotion.current
     if (glyph == SoftLiquidGlyph.FAVORITE_OUTLINE || glyph == SoftLiquidGlyph.FAVORITE_FILLED) {
         SoftLiquidFavoriteIcon(glyph, tint, contentDescription, modifier)
@@ -217,6 +228,40 @@ private fun SoftLiquidIconImage(glyph: SoftLiquidGlyph, tint: Color, contentDesc
         modifier = modifier,
         contentScale = ContentScale.Fit,
         colorFilter = ColorFilter.tint(tint),
+    )
+}
+
+/**
+ * 底部导航四图标恢复原版珍珠 artwork（位图/珍珠渐变矢量，资源仍在 res 中）。
+ * 仅底栏调用点传 originalArtwork=true；其余位置继续走 LumenIcons。
+ * tint 逻辑与原版一致：近珍珠白时不加滤镜保留原图高光，激活态 Modulate 上色。
+ */
+private fun originalSoftLiquidDrawableFor(glyph: SoftLiquidGlyph): Int? = when (glyph) {
+    SoftLiquidGlyph.HOME -> R.drawable.soft_liquid_home
+    SoftLiquidGlyph.LIBRARY -> R.drawable.soft_liquid_library
+    SoftLiquidGlyph.LISTENING_ARCHIVE -> R.drawable.soft_liquid_listening_archive
+    SoftLiquidGlyph.SETTINGS -> R.drawable.soft_liquid_settings
+    else -> null
+}
+
+private fun preservesOriginalSoftLiquidPearl(tint: Color): Boolean =
+    tint.red >= 0.94f && tint.green >= 0.92f && tint.blue >= 0.88f
+
+@Composable
+private fun SoftLiquidOriginalIconImage(drawable: Int, tint: Color, contentDescription: String?, modifier: Modifier) {
+    Image(
+        painter = painterResource(drawable),
+        contentDescription = contentDescription,
+        modifier = modifier.alpha(tint.alpha.coerceIn(0f, 1f)),
+        contentScale = ContentScale.Fit,
+        colorFilter = if (preservesOriginalSoftLiquidPearl(tint)) {
+            null
+        } else {
+            ColorFilter.tint(
+                color = tint,
+                blendMode = BlendMode.Modulate,
+            )
+        },
     )
 }
 

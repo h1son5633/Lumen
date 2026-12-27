@@ -647,7 +647,8 @@ private fun NavigationItems(
                 if (itemContent != null) itemContent(index, tint)
                 else {
                     SoftLiquidIcon(destination.glyph, tint = tint,
-                        modifier = Modifier.size(25.dp).graphicsLayer { translationY = 7.dp.toPx() * verticalCollapse().coerceIn(0f, 1f) })
+                        modifier = Modifier.size(25.dp).graphicsLayer { translationY = 7.dp.toPx() * verticalCollapse().coerceIn(0f, 1f) },
+                        originalArtwork = true)
                     SongText(destination.label, fontSize = 10.sp, lineHeight = 14.sp,
                         color = if (highlight) SoftLiquidNavigationSelection.label else SoftLiquidPearlWhite,
                         fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal,
@@ -677,7 +678,8 @@ private fun NavigationItems(
                     Modifier.recordSurfaceVisual(settingsForeground) else Modifier),
                     verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                     SoftLiquidIcon(SoftLiquidGlyph.SETTINGS, tint = tint,
-                        modifier = Modifier.size(25.dp).graphicsLayer { translationY = 7.dp.toPx() * verticalCollapse().coerceIn(0f, 1f) })
+                        modifier = Modifier.size(25.dp).graphicsLayer { translationY = 7.dp.toPx() * verticalCollapse().coerceIn(0f, 1f) },
+                        originalArtwork = true)
                     SongText("设置", fontSize = 10.sp, lineHeight = 14.sp,
                         color = if (replica) SoftLiquidNavigationSelection.label else SoftLiquidPearlWhite,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,

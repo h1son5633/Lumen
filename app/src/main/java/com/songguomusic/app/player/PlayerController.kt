@@ -304,6 +304,7 @@ class PlayerController @Inject constructor(
     private var sleepTimerJob: Job? = null
     private var sleepTimerGeneration = 0L
     private var suppressPendingAutoplay = false
+    private var explicitPauseRevision = 0L
     private var playModeRestoreJob: Job? = null
     private var explicitPlayModeVersion = 0L
     private var historyDayOriginalPlayMode: PlayMode? = null
@@ -879,7 +880,57 @@ class PlayerController @Inject constructor(
         startupRestoreJob?.start()
     }
 
+    internal val hasPendingStartupPlayback: Boolean
+        get() = startupActions.hasPendingPlayback
+
+    fun triggerAutoPlayOnAppLaunch(isForegroundActivity: () -> Boolean) {
+        val pauseRevAtLaunch = explicitPauseRevision
+        scope.launch {
+            val enabled = try {
+                settingsRepository.autoPlayOnLaunch.first()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                false
+            }
+            if (!shouldAutoPlayOnAppLaunch(
+                    enabled = enabled,
+                    isForegroundActivity = isForegroundActivity(),
+                    pausedDuringLaunch = explicitPauseRevision != pauseRevAtLaunch,
+                    alreadyPlaying = _isPlaying.value || miniPlayPauseShowsPause.value,
+                    hasPendingPlayback = hasPendingStartupPlayback,
+                    sessionMetadataReady = _sessionMetadataReady.value,
+                    hasRestorableQueue = queueSongs.isNotEmpty() || _currentSong.value != null,
+                )
+            ) {
+                return@launch
+            }
+            val startIfStillEligible: () -> Unit = {
+                if (shouldAutoPlayOnAppLaunch(
+                        enabled = true,
+                        isForegroundActivity = isForegroundActivity(),
+                        pausedDuringLaunch = explicitPauseRevision != pauseRevAtLaunch,
+                        alreadyPlaying = _isPlaying.value || miniPlayPauseShowsPause.value,
+                        hasPendingPlayback = hasPendingStartupPlayback,
+                        sessionMetadataReady = _sessionMetadataReady.value,
+                        hasRestorableQueue = queueSongs.isNotEmpty() || _currentSong.value != null,
+                    )
+                ) {
+                    Log.d(TAG, "Auto-playing restored session on app launch")
+                    resumePlayback()
+                }
+            }
+            if (deferStartupAction(startsPlayback = true, action = startIfStillEligible)) {
+                return@launch
+            }
+            startIfStillEligible()
+        }
+    }
+
     private fun deferStartupAction(startsPlayback: Boolean = true, action: () -> Unit): Boolean {
+        if (!_sessionMetadataReady.value && queueSongs.isEmpty() && startupRestoreJob == null) {
+            restoreSession()
+        }
         return startupActions.defer(startsPlayback, action)
     }
 
@@ -2118,6 +2169,7 @@ class PlayerController @Inject constructor(
         playbackFailureNotices.dismiss()
         startupActions.cancelPendingPlayback()
         interruptionHandler?.cancelResume()
+        explicitPauseRevision++
         suppressPendingAutoplay = true
         _onlineTransitionPending.value = false
         // Cancel pending autoplay and URL recovery while the existing same-queue cache can finish.

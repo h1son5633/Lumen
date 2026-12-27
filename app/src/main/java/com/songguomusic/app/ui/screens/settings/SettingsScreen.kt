@@ -166,6 +166,11 @@ class SettingsViewModel @Inject constructor(
     fun setPrivatePlaybackEnabled(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setPrivatePlaybackAccountEnabled(enabled && privatePlaybackSources.isNotEmpty()) }
     }
+    val autoPlayOnLaunch: StateFlow<Boolean> = settingsRepository.autoPlayOnLaunch
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    fun setAutoPlayOnLaunch(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setAutoPlayOnLaunch(enabled) }
+    }
     val playbackInterruptionSettings = settingsRepository.playbackInterruptionSettings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), PlaybackInterruptionSettings())
 
@@ -452,6 +457,17 @@ internal fun SettingsScreen(
                         tag = "settings_auto_adapt_quality_by_network",
                         palette = palette,
                         onChange = viewModel::setAutoAdaptQualityByNetwork,
+                    )
+                }
+                settingsSection(selectedCategory, "auto-play-on-launch", 12.dp) {
+                    val autoPlayOnLaunch by viewModel.autoPlayOnLaunch.collectAsStateWithLifecycle()
+                    PlaybackSettingSwitch(
+                        title = "打开应用自动播放",
+                        description = "启动时自动续播上次歌曲",
+                        checked = autoPlayOnLaunch,
+                        tag = "settings_auto_play_on_launch",
+                        palette = palette,
+                        onChange = viewModel::setAutoPlayOnLaunch,
                     )
                 }
                 settingsSection(selectedCategory, "resume-after-interruption", 12.dp) {

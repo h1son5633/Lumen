@@ -1296,7 +1296,11 @@ internal fun calculateSquareArtworkLayout(
         safeWidth - horizontalInset * 2f,
         artworkAreaEnd - 72f,
     ).coerceAtLeast(0f)
-    val mainTop = ((artworkAreaEnd - mainSize) / 2f).coerceAtLeast(0f)
+    // Shifted one notch (28dp) below strict centering, MusicOne-style; the sharp
+    // cover, placeholder and reported transition target all derive from mainTop,
+    // so the shrink-back endpoint follows the new position.
+    val mainTop = ((artworkAreaEnd - mainSize) / 2f + 28f)
+        .coerceIn(0f, (artworkAreaEnd - mainSize).coerceAtLeast(0f))
     return SquareArtworkLayout(
         artworkAreaEnd = artworkAreaEnd,
         mainTop = mainTop,

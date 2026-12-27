@@ -234,6 +234,8 @@ internal class StartupPlaybackActions {
         return true
     }
 
+    val hasPendingPlayback: Boolean get() = restoring && pending.any { it.startsPlayback }
+
     fun cancelPendingPlayback() { pending.removeAll { it.startsPlayback } }
 
     fun finish(): Boolean {
@@ -250,6 +252,23 @@ internal class StartupPlaybackActions {
         pending.clear()
     }
 }
+
+/** Evaluates whether opening MainActivity should automatically resume the restored playback session. */
+internal fun shouldAutoPlayOnAppLaunch(
+    enabled: Boolean,
+    isForegroundActivity: Boolean,
+    pausedDuringLaunch: Boolean,
+    alreadyPlaying: Boolean,
+    hasPendingPlayback: Boolean,
+    sessionMetadataReady: Boolean,
+    hasRestorableQueue: Boolean,
+): Boolean =
+    enabled &&
+        isForegroundActivity &&
+        !pausedDuringLaunch &&
+        !alreadyPlaying &&
+        !hasPendingPlayback &&
+        (!sessionMetadataReady || hasRestorableQueue)
 
 /** Armed only by focus loss; silence can recover even a clip shorter than our sampling interval. */
 internal class InterruptionResumeGate {
