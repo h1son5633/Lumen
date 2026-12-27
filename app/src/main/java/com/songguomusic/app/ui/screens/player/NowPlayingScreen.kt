@@ -1,6 +1,7 @@
 package com.songguomusic.app.ui.screens.player
 
 import com.songguomusic.app.ui.components.LumenIcons
+import com.songguomusic.app.ui.components.SaveSongCoverMenuItem
 
 import com.songguomusic.app.ui.components.ProvideGlassArtworkBackdrop
 import com.songguomusic.app.ui.components.onboardingAnchor
@@ -1689,6 +1690,7 @@ internal fun PlayerMoreAction(
                         leadingIcon = { Icon(LumenIcons.Add, contentDescription = null) },
                         onClick = { openChild(playlistKey, onAddToPlaylist) },
                     )
+                    SaveSongCoverMenuItem(song = song, onDismiss = { onMenuChange(false) })
                 }
                 if (openPlayerAction) {
                     DropdownMenuItem(

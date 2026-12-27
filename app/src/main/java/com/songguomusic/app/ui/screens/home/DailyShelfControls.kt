@@ -63,6 +63,7 @@ import com.songguomusic.app.ui.components.favoriteCelebration
 import com.songguomusic.app.ui.components.rememberFavoriteCelebration
 import com.songguomusic.app.ui.components.SongVipBadge
 import com.songguomusic.app.ui.components.GlassDropdownMenuItem
+import com.songguomusic.app.ui.components.SaveSongCoverMenuItem
 import com.songguomusic.app.ui.components.LiquidGlassDropdownMenu
 import com.songguomusic.app.ui.components.chrome.rememberSongChromeNavigationMaterial
 import com.songguomusic.app.ui.components.requiresVipBadge
@@ -209,6 +210,7 @@ internal fun DailyShelfControls(
                         onAddToPlaylist()
                     },
                 )
+                SaveSongCoverMenuItem(song = song, onDismiss = { onMoreExpandedChange(false) })
             }
         }
     }

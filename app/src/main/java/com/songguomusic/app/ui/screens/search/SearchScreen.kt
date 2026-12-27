@@ -1,6 +1,8 @@
 package com.songguomusic.app.ui.screens.search
 
 import com.songguomusic.app.ui.components.LumenIcons
+import com.songguomusic.app.ui.components.SaveSongCoverMenuItem
+import com.songguomusic.app.util.hasSaveableCoverArtwork
 
 import com.songguomusic.app.ui.theme.songTextColor
 import com.songguomusic.app.ui.screens.catalog.catalogEntrySource
@@ -2207,7 +2209,7 @@ private fun SearchSongRow(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (onAddToPlaylist != null || song.source == MusicSource.KUGOU) {
+            if (onAddToPlaylist != null || song.source == MusicSource.KUGOU || song.hasSaveableCoverArtwork()) {
                 Box {
                     val menuKey = "search-song-actions:${LocalSurfaceOwner.current}:${song.stableKey}"
                     val source = rememberSurfaceVisual()
@@ -2234,6 +2236,7 @@ private fun SearchSongRow(
                                 onClick = { menuExpanded = false; onAddToPlaylist() },
                             )
                         }
+                        SaveSongCoverMenuItem(song = song, onDismiss = { menuExpanded = false })
                     }
                 }
             }

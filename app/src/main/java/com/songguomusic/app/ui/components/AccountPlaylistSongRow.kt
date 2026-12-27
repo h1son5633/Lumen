@@ -174,6 +174,7 @@ fun AccountPlaylistSongRow(
                     },
                 )
                 CatalogSongMenuItems(song = song, onDismiss = { menuOpen = false })
+                SaveSongCoverMenuItem(song = song, onDismiss = { menuOpen = false })
                 if (canRemoveFromCurrent) {
                     DropdownMenuItem(
                         text = { Text("从当前歌单删除") },

@@ -1,6 +1,7 @@
 package com.songguomusic.app.ui.screens.plugins
 
 import com.songguomusic.app.ui.components.LumenIcons
+import com.songguomusic.app.ui.components.SaveSongCoverMenuItem
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -447,6 +448,12 @@ private fun PluginTrackRow(
                     expanded = false
                     viewModel.open("${row.title} · 评论", "comments", buildJsonObject { put("trackId", id); put("offset", 0) })
                 })
+                SaveSongCoverMenuItem(
+                    coverUri = row.image.takeIf(String::isNotBlank)?.let(Uri::parse),
+                    title = row.title,
+                    onDismiss = { expanded = false },
+                    showLeadingIcon = false,
+                )
                 val album = track["album"] as? JsonObject
                 if (album != null && album.pluginText("id").isNotBlank() && "album" in state.capabilities) GlassDropdownMenuItem(text = { Text("查看专辑") }, onClick = {
                     expanded = false

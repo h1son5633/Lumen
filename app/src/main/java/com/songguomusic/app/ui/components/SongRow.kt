@@ -168,6 +168,7 @@ fun SongRow(
                         onAddToPlaylist()
                     },
                 )
+                SaveSongCoverMenuItem(song = song, onDismiss = { menuOpen = false })
             }
         }
     }
