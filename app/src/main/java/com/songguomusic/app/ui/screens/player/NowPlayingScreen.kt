@@ -1385,6 +1385,7 @@ internal fun CorePlaybackControls(
     favoriteSongKey: String? = null,
 ) {
     val controlInk = demoGlassForegroundColor(SoftLiquidPearlWhite)
+    val transportHaptics = LocalHapticFeedback.current
     Row(
         modifier = modifier.fillMaxWidth().then(if (compact) Modifier.height(40.dp) else Modifier),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -1407,7 +1408,10 @@ internal fun CorePlaybackControls(
             }
         }
         IconButton(
-            onClick = onPrevious,
+            onClick = {
+                if (!compact) transportHaptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onPrevious()
+            },
             elasticTap = true,
             enabled = songAvailable,
             modifier = if (compact) Modifier.size(40.dp)
@@ -1461,7 +1465,10 @@ internal fun CorePlaybackControls(
             }
         }
         IconButton(
-            onClick = onNext,
+            onClick = {
+                if (!compact) transportHaptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onNext()
+            },
             elasticTap = true,
             enabled = songAvailable,
             modifier = if (compact) Modifier.size(40.dp)
