@@ -14,9 +14,9 @@ import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioSink
-import androidx.media3.exoplayer.DefaultLoadErrorHandlingPolicy
-import androidx.media3.exoplayer.LoadErrorHandlingPolicy
-import androidx.media3.exoplayer.source.DefaultExtractorsFactory
+import androidx.media3.extractor.DefaultExtractorsFactory
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
 import com.songguomusic.app.BuildConfig
