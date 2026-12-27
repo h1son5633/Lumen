@@ -406,6 +406,7 @@ dependencies {
     implementation(libs.opencc4j)
 
     implementation(libs.zxing.core)
+    implementation(libs.superlyric.api)
 
 
 

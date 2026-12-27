@@ -54,3 +54,6 @@
     public static int v(...);
     public static int d(...);
 }
+
+# SuperLyricApi probes the optional SuperLyric Binder service via platform ServiceManager.
+-dontwarn android.os.ServiceManager

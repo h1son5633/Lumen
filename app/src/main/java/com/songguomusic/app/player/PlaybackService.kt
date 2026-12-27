@@ -60,6 +60,12 @@ class PlaybackService : MediaSessionService() {
     @Inject
     lateinit var favorites: MediaSessionFavorites
 
+    @Inject
+    lateinit var liveLyricsBridge: SystemLiveLyricsBridge
+
+    @Inject
+    lateinit var fluidLiveUpdates: FluidLiveUpdateCoordinator
+
     private var mediaSession: MediaSession? = null
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var favoriteState = SystemFavoriteState(null, false)
@@ -80,7 +86,7 @@ class PlaybackService : MediaSessionService() {
             }
         })
         setMediaNotificationProvider(ArtworkNotificationProvider(
-            SongMediaNotificationProvider(this), ::refreshNotificationAfterArtwork,
+            SongMediaNotificationProvider(this), this, ::refreshNotificationAfterArtwork,
         ))
         // Media3 1.11 otherwise keeps paused/ended playback foreground for ten minutes.
         // Preserve SONG's own online-transition grace and focus-interruption hold instead.
@@ -115,6 +121,10 @@ class PlaybackService : MediaSessionService() {
                 session.setCustomLayout(favoriteButtons())
             }
         }
+        liveLyricsBridge.attach(serviceScope, playerController) { nextLive ->
+            sessionPlayer.updateLiveMetadata(nextLive)
+        }
+        fluidLiveUpdates.attachSleepTimer(playerController)
     }
 
     /**
@@ -228,6 +238,8 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        liveLyricsBridge.detach()
+        fluidLiveUpdates.clearExperimentalLyric()
         pendingArtworkNotificationSession = null
         artworkNotificationHandler.removeCallbacksAndMessages(null)
         playerController.playbackServiceAttached = false
@@ -381,6 +393,7 @@ internal fun requiresPlaybackForeground(
 @UnstableApi
 internal class ArtworkNotificationProvider(
     private val delegate: MediaNotification.Provider,
+    private val appContext: Context,
     private val onArtworkReady: (MediaSession) -> Unit,
 ) : MediaNotification.Provider by delegate {
     override fun createNotification(
@@ -388,8 +401,12 @@ internal class ArtworkNotificationProvider(
         mediaButtonPreferences: ImmutableList<CommandButton>,
         actionFactory: MediaNotification.ActionFactory,
         onNotificationChangedCallback: MediaNotification.Provider.Callback,
-    ): MediaNotification = delegate.createNotification(mediaSession, mediaButtonPreferences, actionFactory) {
-        onArtworkReady(mediaSession)
+    ): MediaNotification {
+        val result = delegate.createNotification(mediaSession, mediaButtonPreferences, actionFactory) {
+            onArtworkReady(mediaSession)
+        }
+        FlymeLyricBridge.attach(appContext, result.notificationId, result.notification)
+        return result
     }
 }
 

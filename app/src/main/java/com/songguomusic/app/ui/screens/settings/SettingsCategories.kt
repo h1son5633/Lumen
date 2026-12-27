@@ -44,9 +44,10 @@ internal enum class SettingsCategory(
     ),
     PLAYBACK(
         title = "播放与搜索",
-        description = "音质、续播、预加载与搜索源",
+        description = "音质、续播、预加载、搜索源与流体云歌词",
         sectionKeys = setOf("private-playback", "auto-play-on-launch", "auto-adapt-quality", "resume-after-interruption", "concurrent-playback",
-            "neighbor-prefetch", "background-playback", "logged-in-sources"),
+            "neighbor-prefetch", "background-playback", "logged-in-sources",
+            "system-live-lyrics", "fluid-live-updates"),
     ),
     PLUGINS(
         title = "插件管理",

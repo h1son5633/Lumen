@@ -25,6 +25,7 @@ coroutines = "1.11.0"
 junit = "4.13.2"
 opencc4j = "1.8.0"
 zxing = "3.5.3"
+superLyricApi = "4.0"
 benchmark = "1.4.1"
 profileInstaller = "1.4.1"
 androidxTestRunner = "1.6.2"
@@ -71,6 +72,7 @@ kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 opencc4j = { group = "com.github.houbb", name = "opencc4j", version.ref = "opencc4j" }
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
+superlyric-api = { group = "com.github.HChenX", name = "SuperLyricApi", version.ref = "superLyricApi" }
 androidx-benchmark-macro-junit4 = { group = "androidx.benchmark", name = "benchmark-macro-junit4", version.ref = "benchmark" }
 androidx-profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "profileInstaller" }
 androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTestRunner" }

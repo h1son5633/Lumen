@@ -3,6 +3,7 @@ package com.songguomusic.app.update
 import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.songguomusic.app.player.FluidLiveUpdateCoordinator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.File
 import java.io.IOException
@@ -29,7 +30,10 @@ data class UpdateUiState(
 )
 
 @HiltViewModel
-class UpdateViewModel @Inject constructor(private val repository: AppUpdateRepository) : ViewModel() {
+class UpdateViewModel @Inject constructor(
+    private val repository: AppUpdateRepository,
+    private val fluidLiveUpdates: FluidLiveUpdateCoordinator,
+) : ViewModel() {
     private val mutableState = MutableStateFlow(UpdateUiState())
     val state = mutableState.asStateFlow()
     private var automaticAttempted = false
@@ -101,13 +105,24 @@ class UpdateViewModel @Inject constructor(private val repository: AppUpdateRepos
         mutableState.update {
             it.copy(progress = 0, error = null, readyToInstall = false, backupReason = null)
         }
+        fluidLiveUpdates.onUpdateDownloadProgress(release.versionName, 0)
         downloadJob = viewModelScope.launch {
             try {
-                downloaded = repository.download(release) { progress -> mutableState.update { it.copy(progress = progress) } }
+                val apkFile = repository.download(release) { progress ->
+                    fluidLiveUpdates.onUpdateDownloadProgress(release.versionName, progress)
+                    mutableState.update { it.copy(progress = progress) }
+                }
+                downloaded = apkFile
+                val directIntent = runCatching { repository.installIntent(apkFile, release) }.getOrNull()
+                fluidLiveUpdates.onUpdateReadyToInstall(release.versionName, directIntent)
                 mutableState.update { it.copy(progress = null, readyToInstall = true) }
-            } catch (cancel: CancellationException) { throw cancel }
+            } catch (cancel: CancellationException) {
+                fluidLiveUpdates.clearUpdateDownload()
+                throw cancel
+            }
             catch (error: Exception) {
                 ensureActive()
+                fluidLiveUpdates.clearUpdateDownload()
                 mutableState.update {
                     it.copy(progress = null, error = error.userMessage(),
                         backupReason = UpdateFallbackPolicy.downloadFailure(error))
@@ -124,6 +139,7 @@ class UpdateViewModel @Inject constructor(private val repository: AppUpdateRepos
     fun cancelDownload() {
         downloadJob?.cancel()
         repository.cancelDownload()
+        fluidLiveUpdates.clearUpdateDownload()
         mutableState.update {
             it.copy(progress = null, error = "下载已取消，可重新下载", backupReason = null)
         }
@@ -135,7 +151,11 @@ class UpdateViewModel @Inject constructor(private val repository: AppUpdateRepos
         if (mutableState.value.preparingInstall) return
         mutableState.update { it.copy(preparingInstall = true, error = null, backupReason = null) }
         viewModelScope.launch {
-            try { onIntent(repository.installIntent(file, release)) }
+            try {
+                val intent = repository.installIntent(file, release)
+                fluidLiveUpdates.clearUpdateDownload()
+                onIntent(intent)
+            }
             catch (cancel: CancellationException) { throw cancel }
             catch (error: Exception) { mutableState.update { it.copy(error = error.userMessage()) } }
             finally { mutableState.update { it.copy(preparingInstall = false) } }

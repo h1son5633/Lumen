@@ -2446,6 +2446,54 @@ class PlayerController @Inject constructor(
         _sleepTimerState.value = current.copy(finishCurrentTrack = enabled)
     }
 
+    /** Extends an active sleep timer from the Fluid Cloud / Live Update action. */
+    fun extendSleepTimer(extraMinutes: Int) {
+        if (extraMinutes <= 0) return
+        val current = _sleepTimerState.value
+        if (!current.isActive) return
+        val now = System.currentTimeMillis()
+        val remainingMs = if (current.waitingForTrackEnd) {
+            0L
+        } else {
+            ((current.endEpochMs ?: now) - now).coerceAtLeast(0L)
+        }
+        val extraMs = extraMinutes * 60_000L
+        val targetEpochMs = now + remainingMs + extraMs
+        val totalMinutes = ((remainingMs + extraMs + 59_999L) / 60_000L).toInt().coerceAtLeast(extraMinutes)
+        val generation = ++sleepTimerGeneration
+        sleepTimerJob?.cancel()
+        sleepTimerJob = null
+        playerInstance?.setPauseAtEndOfMediaItems(false)
+        _sleepTimerState.value = SleepTimerState(
+            endEpochMs = targetEpochMs,
+            durationMinutes = totalMinutes,
+            finishCurrentTrack = current.finishCurrentTrack,
+            waitingForTrackEnd = false,
+        )
+        sleepTimerJob = scope.launch {
+            delay((targetEpochMs - System.currentTimeMillis()).coerceAtLeast(0L))
+            if (generation != sleepTimerGeneration) return@launch
+            sleepTimerJob = null
+            val activePlayer = playerInstance
+            if (
+                _sleepTimerState.value.finishCurrentTrack &&
+                activePlayer?.playWhenReady == true &&
+                activePlayer.mediaItemCount > 0
+            ) {
+                _sleepTimerState.value = _sleepTimerState.value.copy(
+                    endEpochMs = null,
+                    waitingForTrackEnd = true,
+                )
+                activePlayer.setPauseAtEndOfMediaItems(true)
+                if (activePlayer.playbackState == Player.STATE_ENDED) {
+                    completeSleepTimerStop(activePlayer)
+                }
+            } else {
+                completeSleepTimerStop(activePlayer)
+            }
+        }
+    }
+
     fun next() {
         if (deferStartupAction(action = ::next)) return
         listeningIntent(ListeningEndReason.NEXT)

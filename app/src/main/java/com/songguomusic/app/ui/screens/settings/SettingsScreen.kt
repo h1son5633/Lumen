@@ -113,6 +113,8 @@ import com.songguomusic.app.data.prefs.DEFAULT_NEIGHBOR_PREFETCH_COUNT
 import com.songguomusic.app.data.prefs.FontColorPreference
 import com.songguomusic.app.data.prefs.MAX_NEIGHBOR_PREFETCH_COUNT
 import com.songguomusic.app.data.prefs.PlaybackInterruptionSettings
+import com.songguomusic.app.data.prefs.FluidLiveUpdatesFeatureConfig
+import com.songguomusic.app.data.prefs.SystemLiveLyricsChannelsConfig
 import com.songguomusic.app.data.remote.PrivatePlaybackAccounts
 import com.songguomusic.app.ui.screens.home.ListeningCardPalette
 import com.songguomusic.app.ui.screens.home.animateListeningCardPalette
@@ -219,6 +221,58 @@ class SettingsViewModel @Inject constructor(
 
     fun setNcblListenSyncEnabled(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setNcblListenSyncEnabled(enabled) }
+    }
+
+    val systemLiveLyricsChannelsConfig: StateFlow<SystemLiveLyricsChannelsConfig> =
+        settingsRepository.systemLiveLyricsChannelsConfig
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), SystemLiveLyricsChannelsConfig())
+
+    fun setSystemLiveLyricsEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setSystemLiveLyricsEnabled(enabled) }
+    }
+
+    fun setLiveLyricsColorOsEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setLiveLyricsColorOsEnabled(enabled) }
+    }
+
+    fun setLiveLyricsStandardEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setLiveLyricsStandardEnabled(enabled) }
+    }
+
+    fun setLiveLyricsVivoEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setLiveLyricsVivoEnabled(enabled) }
+    }
+
+    fun setLiveLyricsFlymeEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setLiveLyricsFlymeEnabled(enabled) }
+    }
+
+    fun setLiveLyricsCarWithEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setLiveLyricsCarWithEnabled(enabled) }
+    }
+
+    fun setSuperLyricEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setSuperLyricEnabled(enabled) }
+    }
+
+    val fluidLiveUpdatesFeatureConfig: StateFlow<FluidLiveUpdatesFeatureConfig> =
+        settingsRepository.fluidLiveUpdatesFeatureConfig
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), FluidLiveUpdatesFeatureConfig())
+
+    fun setFluidLiveUpdatesEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setFluidLiveUpdatesEnabled(enabled) }
+    }
+
+    fun setFluidLiveUpdateSleepTimerEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setFluidLiveUpdateSleepTimerEnabled(enabled) }
+    }
+
+    fun setFluidLiveUpdateUpdateDownloadEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setFluidLiveUpdateUpdateDownloadEnabled(enabled) }
+    }
+
+    fun setExperimentalLiveLyricCapsuleEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setExperimentalLiveLyricCapsuleEnabled(enabled) }
     }
 
     internal val listeningCalendarSources: Flow<ListeningCalendarSourceSettings?> = combine(
@@ -494,6 +548,29 @@ internal fun SettingsScreen(
                         count = count,
                         onSelect = viewModel::setNeighborPrefetchCount,
                         enabled = rootCardInteractive && expansion.isDetailInteractive && readyCategory == category,
+                    )
+                }
+                settingsSection(selectedCategory, "system-live-lyrics", 12.dp) {
+                    val config by viewModel.systemLiveLyricsChannelsConfig.collectAsStateWithLifecycle()
+                    SystemLiveLyricsHierarchyCard(
+                        config = config,
+                        onToggleMaster = viewModel::setSystemLiveLyricsEnabled,
+                        onToggleColorOs = viewModel::setLiveLyricsColorOsEnabled,
+                        onToggleStandard = viewModel::setLiveLyricsStandardEnabled,
+                        onToggleVivo = viewModel::setLiveLyricsVivoEnabled,
+                        onToggleFlyme = viewModel::setLiveLyricsFlymeEnabled,
+                        onToggleCarWith = viewModel::setLiveLyricsCarWithEnabled,
+                        onToggleSuperLyric = viewModel::setSuperLyricEnabled,
+                    )
+                }
+                settingsSection(selectedCategory, "fluid-live-updates", 12.dp) {
+                    val config by viewModel.fluidLiveUpdatesFeatureConfig.collectAsStateWithLifecycle()
+                    FluidLiveUpdatesHierarchyCard(
+                        config = config,
+                        onToggleMaster = viewModel::setFluidLiveUpdatesEnabled,
+                        onToggleSleepTimer = viewModel::setFluidLiveUpdateSleepTimerEnabled,
+                        onToggleUpdateDownload = viewModel::setFluidLiveUpdateUpdateDownloadEnabled,
+                        onToggleExperimentalLyric = viewModel::setExperimentalLiveLyricCapsuleEnabled,
                     )
                 }
             }
