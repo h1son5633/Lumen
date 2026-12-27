@@ -22,6 +22,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -69,6 +71,8 @@ fun PlaylistScreen(
     var showDeletePlaylistConfirm by rememberSaveable { mutableStateOf(false) }
     var searchActive by rememberSaveable { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
+    val searchFocusManager = LocalFocusManager.current
+    val searchKeyboard = LocalSoftwareKeyboardController.current
     val visibleSongs = remember(songs, searchQuery) { playlistVisibleSongs(songs, searchQuery) }
 
     PlaylistDetailScene(songs, palette, selectionActive = selection.active, playlistArrival = true,
@@ -182,6 +186,10 @@ fun PlaylistScreen(
                             showFavorite = isFavorites,
                             selectionMode = selection.active,
                             onPlay = {
+                                if (searchActive) {
+                                    searchFocusManager.clearFocus(force = true)
+                                    searchKeyboard?.hide()
+                                }
                                 viewModel.playAt(originalIndex)
                                 onOpenPlayer()
                             },

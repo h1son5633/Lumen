@@ -93,6 +93,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalView
@@ -823,7 +827,19 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
         }
     }
 
+    val rootFocusManager = LocalFocusManager.current
+    val rootKeyboardController = LocalSoftwareKeyboardController.current
+
+    LaunchedEffect(playerOwnsInput, pendingSongPlayerOpen != null) {
+        if (playerOwnsInput || pendingSongPlayerOpen != null) {
+            rootFocusManager.clearFocus(force = true)
+            rootKeyboardController?.hide()
+        }
+    }
+
     fun openPlayer() {
+        rootFocusManager.clearFocus(force = true)
+        rootKeyboardController?.hide()
         // onStarted follows the controller update synchronously; Compose may still hold A.
         val actualSong = playerViewModel.song.value
         val pending = songPlayerOrigins.pending
@@ -2239,7 +2255,8 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
             CompositionLocalProvider(
                 LocalPlayerSurfaceVisible provides { owner -> playerSessions[owner]?.present == true },
                 LocalPlayerSurfaceInputActive provides { owner ->
-                    playerSessions[owner]?.let { it.present && !it.inputRetiring } == true
+                    playerSessions[owner]?.let { it.present && !it.inputRetiring } == true ||
+                        pendingSongPlayerOpen?.owner == owner
                 },
                 LocalPlayerSurfaceNavigationHost provides { owner ->
                     playerSurfaceHost(owner) == PlayerSurfaceHost.NAVIGATION
@@ -3429,6 +3446,7 @@ private fun playerCoverPresentation(
 private val LocalPlayerSurfaceVisible = staticCompositionLocalOf<(String) -> Boolean> { { false } }
 private val LocalPlayerSurfaceInputActive = staticCompositionLocalOf<(String) -> Boolean> { { false } }
 private val LocalPlayerSurfaceNavigationHost = staticCompositionLocalOf<(String) -> Boolean> { { true } }
+internal val LocalPlayerOverlayCoversContent = staticCompositionLocalOf { false }
 @Composable
 private fun rememberChromeRouteProgressReporter(
     motion: SongChromeRouteMotion,
@@ -3505,10 +3523,18 @@ private fun NavigationDestinationSurface(
         backgroundContent = artworkBackground,
     ) {
         val pageContent: @Composable (Modifier) -> Unit = { capture ->
-            Box(Modifier.fillMaxSize().then(capture)
-                .then(if (drawBackground) Modifier.playbackPageBackground(cacheMapping = true) else Modifier)
-                .then(if (playerInputActive) Modifier.clearAndSetSemantics { } else Modifier)) {
-                if (ambientContent && LocalCoverAmbient.current != null) TintedGlassContent(content) else content()
+            CompositionLocalProvider(LocalPlayerOverlayCoversContent provides playerInputActive) {
+                Box(Modifier.fillMaxSize().then(capture)
+                    .then(if (drawBackground) Modifier.playbackPageBackground(cacheMapping = true) else Modifier)
+                    .focusProperties {
+                        if (playerInputActive) {
+                            canFocus = false
+                            enter = { FocusRequester.Cancel }
+                        }
+                    }
+                    .then(if (playerInputActive) Modifier.clearAndSetSemantics { } else Modifier)) {
+                    if (ambientContent && LocalCoverAmbient.current != null) TintedGlassContent(content) else content()
+                }
             }
         }
         // Every destination supplies its body to independent Popup windows. Keep playback bars,
