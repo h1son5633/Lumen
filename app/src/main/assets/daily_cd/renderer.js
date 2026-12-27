@@ -1073,7 +1073,7 @@
           if (!initialRackDeadline) {
             const waitMs = 350;
             initialRackDeadline = performance.now() + waitMs;
-            initialRackTimer = setTimeout(requestDraw, waitMs);
+            initialRackTimer = setTimeout(requestDraw, waitMs + 10);
           }
           const visibleTexturesReady = presented.items.every(function (item) {
             const bounds = item.bounds;
@@ -1081,10 +1081,11 @@
               (item.textureLoaded && item.actualSpineLoaded);
           });
           if (!visibleTexturesReady && performance.now() < initialRackDeadline) return;
-          initialRackPresented = selectedReady;
+          initialRackPresented = selectedReady || performance.now() >= initialRackDeadline;
           if (initialRackPresented) clearTimeout(initialRackTimer);
         }
-        if (selectedReady) {
+        // A painted CD rack can accept a late spine texture after the grace period.
+        if (selectedReady || (initialRackPresented && selected && rack && scene.displayShelf !== true)) {
           notify("onPresented", presented.renderedRevision);
         }
       },
