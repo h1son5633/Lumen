@@ -3,21 +3,27 @@ package com.songguomusic.app.player
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioSink
+import androidx.media3.exoplayer.DefaultLoadErrorHandlingPolicy
+import androidx.media3.exoplayer.LoadErrorHandlingPolicy
+import androidx.media3.exoplayer.source.DefaultExtractorsFactory
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
 import com.songguomusic.app.BuildConfig
 import com.songguomusic.app.data.model.MusicSource
 import com.songguomusic.app.data.model.Song
 import com.songguomusic.app.data.remote.NeteaseAccountRepository
+import com.songguomusic.app.data.remote.RemoteMusicRepository
 import com.songguomusic.app.data.remote.PlatformAccountRepository
 import com.songguomusic.app.data.repository.FAVORITES_PLAYLIST_ID
 import com.songguomusic.app.data.repository.PlaylistRepository
@@ -143,6 +149,10 @@ internal val mediaSessionQueueCommands = intArrayOf(
     Player.COMMAND_SEEK_TO_PREVIOUS,
     Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
     Player.COMMAND_SEEK_TO_NEXT,
+    Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM,
+    Player.COMMAND_SEEK_TO_MEDIA_ITEM,
+    Player.COMMAND_SEEK_BACK,
+    Player.COMMAND_SEEK_FORWARD,
 )
 
 internal fun isMediaSessionQueueCommand(command: Int): Boolean =
@@ -184,6 +194,21 @@ class MediaSessionPlayer(
     override fun seekToPreviousMediaItem() = controller.previous()
 
     override fun seekToPrevious() = controller.previous()
+
+    override fun seekTo(positionMs: Long) = controller.seekTo(positionMs)
+
+    override fun seekTo(mediaItemIndex: Int, positionMs: Long) {
+        if (mediaItemIndex == currentMediaItemIndex) {
+            controller.seekTo(positionMs)
+        } else {
+            controller.playAt(mediaItemIndex)
+            if (positionMs > 0L) controller.seekTo(positionMs)
+        }
+    }
+
+    override fun seekBack() = controller.seekBy(-10_000L)
+
+    override fun seekForward() = controller.seekBy(10_000L)
 }
 
 /** Observe the sink's media clock; all audio operations and buffers delegate unchanged. */
@@ -368,6 +393,80 @@ internal data class PlaybackRecoveryProgressSnapshot(
 internal fun playbackDataSourceFactory(context: Context, clients: SongHttpClients): DataSource.Factory =
     DefaultDataSource.Factory(context, OkHttpDataSource.Factory(clients.playback))
 
+/** Prefetched online stream URLs expire in background playlists; TTL varies by platform CDN. */
+internal const val ONLINE_PREFETCH_URL_MAX_AGE_MS = 10 * 60_000L
+
+internal fun sourceOnlineUrlMaxAgeMs(source: MusicSource): Long = when (source) {
+    MusicSource.NETEASE -> 10 * 60_000L
+    MusicSource.QQ -> 6 * 60_000L
+    MusicSource.KUGOU, MusicSource.QISHUI -> 4 * 60_000L
+    MusicSource.PLUGIN -> 3 * 60_000L
+    MusicSource.LOCAL, MusicSource.SPOTIFY -> ONLINE_PREFETCH_URL_MAX_AGE_MS
+}
+
+internal val ONLINE_RESOLUTION_RETRY_DELAYS_MS = longArrayOf(1_200L, 2_500L, 4_500L)
+
+internal fun isPrefetchedOnlineUrlFresh(
+    resolvedAtMs: Long?,
+    nowMs: Long,
+    maxAgeMs: Long = ONLINE_PREFETCH_URL_MAX_AGE_MS,
+): Boolean {
+    if (resolvedAtMs == null || maxAgeMs <= 0L) return false
+    val age = nowMs - resolvedAtMs
+    return age in 0L until maxAgeMs
+}
+
+/**
+ * Distinguishes transient network/vkey outages during background playback from authoritative
+ * terminal rejections (VIP/rights denial, expired login, rate limit, unavailable/copyright track).
+ */
+internal fun shouldRetryOnlinePlaybackResolution(
+    resolution: RemoteMusicRepository.PlaybackResolution,
+    source: MusicSource,
+): Boolean {
+    if (source == MusicSource.LOCAL || source == MusicSource.SPOTIFY) return false
+    if (resolution.song != null || resolution.externalStarted) return false
+    if (resolution.observedSong != null) return false
+    val message = resolution.message.orEmpty()
+    if (message.isBlank()) return true
+    val terminalMarkers = listOf(
+        "会员", "绿钻", "VIP", "vip", "登录", "版权", "下架", "试听", "无权",
+        "频率受限", "429", "401", "403", "暂未提供", "暂未向", "未提供", "已停用",
+        "需要另行适配", "插件未返回", "缺少有效", "缺少歌曲标识", "未提供这首歌的音频",
+        "不符", "不可播放", "账号或播放设置正在变化",
+    )
+    return terminalMarkers.none { it in message }
+}
+
+internal fun playbackLoadErrorRetryDelayMs(httpResponseCode: Int?, errorCount: Int): Long {
+    if (httpResponseCode != null && httpResponseCode in setOf(401, 403, 404, 410)) {
+        return C.TIME_UNSET
+    }
+    return if (errorCount <= 1) 800L else C.TIME_UNSET
+}
+
+/**
+ * Fails fast on expired signed CDN HTTP errors (401/403/404/410) so PlayerController immediately
+ * refreshes a fresh URL instead of blocking in STATE_BUFFERING across retries.
+ */
+@UnstableApi
+internal class SongLoadErrorHandlingPolicy : DefaultLoadErrorHandlingPolicy(1) {
+    override fun getRetryDelayMsFor(loadErrorInfo: LoadErrorHandlingPolicy.LoadErrorInfo): Long {
+        val httpError = generateSequence<Throwable>(loadErrorInfo.exception) { it.cause }
+            .filterIsInstance<HttpDataSource.InvalidResponseCodeException>()
+            .firstOrNull()
+        if (httpError != null) {
+            return playbackLoadErrorRetryDelayMs(httpError.responseCode, loadErrorInfo.errorCount)
+        }
+        if (super.getRetryDelayMsFor(loadErrorInfo) == C.TIME_UNSET) {
+            return C.TIME_UNSET
+        }
+        return playbackLoadErrorRetryDelayMs(null, loadErrorInfo.errorCount)
+    }
+
+    override fun getMinimumLoadableRetryCount(dataType: Int): Int = 1
+}
+
 /** Kept only in the live MediaItem; account headers never enter saved queues. */
 internal class PlaybackHttpRequest(val headers: Map<String, String>) {
     override fun toString(): String = "PlaybackHttpRequest(redacted)"
@@ -375,8 +474,13 @@ internal class PlaybackHttpRequest(val headers: Map<String, String>) {
 
 @UnstableApi
 internal fun playbackMediaSourceFactory(context: Context, clients: SongHttpClients): MediaSource.Factory {
-    val defaults = DefaultMediaSourceFactory(context)
+    val loadErrorPolicy = SongLoadErrorHandlingPolicy()
+    val extractorsFactory = DefaultExtractorsFactory()
+        .setConstantBitrateSeekingEnabled(true)
+        .setConstantBitrateSeekingAlwaysEnabled(true)
+    val defaults = DefaultMediaSourceFactory(context, extractorsFactory)
         .setDataSourceFactory(playbackDataSourceFactory(context, clients))
+        .setLoadErrorHandlingPolicy(loadErrorPolicy)
     return object : MediaSource.Factory by defaults {
         override fun createMediaSource(mediaItem: MediaItem): MediaSource {
             val configuration = mediaItem.localConfiguration
@@ -390,7 +494,9 @@ internal fun playbackMediaSourceFactory(context: Context, clients: SongHttpClien
                     .setDefaultRequestProperties(transport.headers))
             }
             val source = if (cacheKey == null) upstream else neighborCachedPlaybackSource(context, cacheKey, upstream)
-            return DefaultMediaSourceFactory(context).setDataSourceFactory(source)
+            return DefaultMediaSourceFactory(context, extractorsFactory)
+                .setDataSourceFactory(source)
+                .setLoadErrorHandlingPolicy(loadErrorPolicy)
                 .createMediaSource(mediaItem)
         }
     }

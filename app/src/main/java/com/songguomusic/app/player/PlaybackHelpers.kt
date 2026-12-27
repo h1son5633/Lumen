@@ -287,6 +287,14 @@ internal class InterruptionResumeGate {
 
     fun cancel() { mediaId = null; quietSince = null; heardOtherMedia = false }
 
+    /** Re-arm after a failed recovery attempt; the interrupting app was already heard. */
+    fun rearmAfterRetry(id: String, nowMs: Long) {
+        mediaId = id
+        startedAt = nowMs - 1800L
+        heardOtherMedia = true
+        quietSince = null
+    }
+
     fun sample(id: String?, nowMs: Long, musicActive: Boolean, communicationActive: Boolean): Boolean {
         if (!pending) return false
         if (id != mediaId) { cancel(); return false }

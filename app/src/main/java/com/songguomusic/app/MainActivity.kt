@@ -83,6 +83,8 @@ class MainActivity : ComponentActivity() {
         if (!autoPlayTriggeredForActivity) {
             autoPlayTriggeredForActivity = true
             playerController.get().triggerAutoPlayOnAppLaunch { mainActivityStartState.started.value }
+        } else {
+            playerController.get().nudgeInterruptionRecovery()
         }
     }
 

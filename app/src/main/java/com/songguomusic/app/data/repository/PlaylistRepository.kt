@@ -37,7 +37,7 @@ class PlaylistRepository @Inject constructor(
 
     val favoriteIdsForUi = favoriteIds.shareIn(
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
-        started = SharingStarted.WhileSubscribed(60_000L),
+        started = SharingStarted.WhileSubscribed(5_000L),
         replay = 1,
     )
 

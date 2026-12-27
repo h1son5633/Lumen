@@ -21,6 +21,7 @@ import com.songguomusic.app.data.prefs.PlaybackInterruptionSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -40,6 +41,7 @@ internal class PlaybackInterruptionHandler(
     private var watch: Job? = null
     private var receiverRegistered = false
     private var playbackCallback: AudioManager.AudioPlaybackCallback? = null
+    private var wakeChannel: Channel<Unit>? = null
     private var generation = 0L
     private val noisyReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -91,6 +93,7 @@ internal class PlaybackInterruptionHandler(
         // Wake on audio changes, with polling as a fallback for missing vendor callbacks.
         // Neither can execute if the OS freezes the process; expose background settings in UI.
         val changes = Channel<Unit>(Channel.CONFLATED)
+        wakeChannel = changes
         val callback = object : AudioManager.AudioPlaybackCallback() {
             override fun onPlaybackConfigChanged(configs: MutableList<AudioPlaybackConfiguration>) {
                 if (request == generation) changes.trySend(Unit)
@@ -102,19 +105,31 @@ internal class PlaybackInterruptionHandler(
             try {
                 val startedAtMs = SystemClock.elapsedRealtime()
                 var lastActivity: Pair<Boolean, Boolean>? = null
+                var recoveryAttempts = 0
                 while (gate.pending) {
-                    // Bound watch duration (10 min) so switching permanently to another media app
+                    // Bound watch duration (30 min) so switching permanently to another media app
                     // does not keep polling or pin the foreground service indefinitely.
                     if (SystemClock.elapsedRealtime() - startedAtMs >= MAX_INTERRUPTION_WATCH_MS) {
                         Log.i("SongInterruption", "interruption watch expired after ${MAX_INTERRUPTION_WATCH_MS}ms")
                         break
                     }
-                    withTimeoutOrNull(250) { changes.receive() }
+                    val pollMs = when {
+                        audioManager.mode != AudioManager.MODE_NORMAL -> 1200L
+                        lastActivity?.first == true -> 500L
+                        else -> 350L
+                    }
+                    withTimeoutOrNull(pollMs) { changes.receive() }
                     if ((player.playWhenReady && !isTransientlySuppressed()) || player.playerError != null ||
                         player.playbackState == Player.STATE_IDLE || player.playbackState == Player.STATE_ENDED) break
-                    // Filter out non-media/system sonification tracks so touch clicks or brief UI
-                    // cues cannot indefinitely block interruption recovery.
-                    val mediaActive = audioManager.activePlaybackConfigurations.any(::isInterruptingAudioConfig)
+                    // Stale paused MEDIA/GAME AudioTracks (e.g. short-video apps) must not block
+                    // recovery forever: only non-music usages count from configurations, music
+                    // activity comes from the live isMusicActive value after our own track drains.
+                    val nonMusicActive = audioManager.activePlaybackConfigurations
+                        .any(::isNonMusicInterruptingAudioUsage)
+                    val musicActive = nonMusicActive ||
+                        (SystemClock.elapsedRealtime() - startedAtMs >= OWN_AUDIO_DRAIN_MS &&
+                            !player.isPlaying && audioManager.isMusicActive)
+                    val mediaActive = musicActive
                     val communicationActive = audioManager.mode != AudioManager.MODE_NORMAL
                     val activity = mediaActive to communicationActive
                     if (activity != lastActivity) {
@@ -124,13 +139,23 @@ internal class PlaybackInterruptionHandler(
                     val shouldResume = gate.sample(player.currentMediaItem?.mediaId, SystemClock.elapsedRealtime(),
                         activity.first, activity.second)
                     if (shouldResume) {
-                        // One attempt only. Media3 requests focus before allowing audio output.
-                        Log.i("SongInterruption", "quiet recovery; transient=${isTransientlySuppressed()}")
+                        recoveryAttempts++
+                        Log.i("SongInterruption", "quiet recovery attempt=$recoveryAttempts; transient=${isTransientlySuppressed()}")
                         resume()
-                        break
+                        delay(RECOVERY_VERIFY_MS)
+                        if (player.isPlaying || player.playbackState == Player.STATE_BUFFERING) break
+                        if (recoveryAttempts >= RECOVERY_RETRY_DELAYS_MS.size ||
+                            player.playerError != null ||
+                            player.playbackState == Player.STATE_IDLE ||
+                            player.playbackState == Player.STATE_ENDED) break
+                        // Focus may have bounced back; wait, then re-arm the quiet gate and retry.
+                        delay(RECOVERY_RETRY_DELAYS_MS[recoveryAttempts - 1])
+                        val retryId = player.currentMediaItem?.mediaId ?: break
+                        gate.rearmAfterRetry(retryId, SystemClock.elapsedRealtime())
                     }
                 }
             } finally {
+                if (wakeChannel === changes) wakeChannel = null
                 changes.close()
                 if (request == generation) stopWatching()
             }
@@ -146,6 +171,11 @@ internal class PlaybackInterruptionHandler(
 
     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) { cancelResume() }
     override fun onPlayerError(error: PlaybackException) { cancelResume() }
+
+    /** Foreground return only wakes an already-armed watcher; never starts playback itself. */
+    fun nudgeOnAppForeground() {
+        if (gate.pending) wakeChannel?.trySend(Unit)
+    }
 
     fun cancelResume() {
         generation++
@@ -168,18 +198,18 @@ internal class PlaybackInterruptionHandler(
     fun release() { cancelResume(); player.removeListener(this) }
 
     companion object {
-        private const val MAX_INTERRUPTION_WATCH_MS = 10 * 60_000L
+        private const val MAX_INTERRUPTION_WATCH_MS = 30 * 60_000L
+        private const val OWN_AUDIO_DRAIN_MS = 450L
+        private const val RECOVERY_VERIFY_MS = 450L
+        private val RECOVERY_RETRY_DELAYS_MS = longArrayOf(700L, 1100L, 1600L, 2200L, 3000L)
 
-        private fun isInterruptingAudioConfig(config: AudioPlaybackConfiguration): Boolean =
+        private fun isNonMusicInterruptingAudioUsage(config: AudioPlaybackConfiguration): Boolean =
             when (config.audioAttributes.usage) {
-                SystemAudioAttributes.USAGE_MEDIA,
-                SystemAudioAttributes.USAGE_GAME,
                 SystemAudioAttributes.USAGE_VOICE_COMMUNICATION,
                 SystemAudioAttributes.USAGE_VOICE_COMMUNICATION_SIGNALLING,
                 SystemAudioAttributes.USAGE_ALARM,
                 SystemAudioAttributes.USAGE_NOTIFICATION_RINGTONE,
                 SystemAudioAttributes.USAGE_ASSISTANT,
-                SystemAudioAttributes.USAGE_UNKNOWN,
                 -> true
                 else -> false
             }

@@ -180,7 +180,8 @@ class PlayerController @Inject constructor(
         private const val NEIGHBOR_AUDIO_MAX_RESOLUTIONS = 12
         private const val NEIGHBOR_AUDIO_START_BUFFER_MS = 5_000L
         private const val NEIGHBOR_AUDIO_YIELD_BUFFER_MS = 2_500L
-        private const val BACKGROUND_PLAYING_INTERVAL_MS = 1_000L
+        private const val BACKGROUND_PLAYING_INTERVAL_MS = 4_500L
+        private const val BACKGROUND_PROGRESS_PERSIST_INTERVAL_MS = 60_000L
         private const val PROGRESS_PERSIST_INTERVAL_MS = 15_000L
     }
 
@@ -227,6 +228,20 @@ class PlayerController @Inject constructor(
     }
     /** Distinct playback items, including repeated copies of the same source/song. */
     private val queueItemUids = mutableListOf<String>()
+    private val queueUrlResolvedAtMs = HashMap<String, Long>()
+
+    private fun hasFreshPrefetchedStreamUrl(song: Song): Boolean =
+        song.remoteStreamUrl != null && isPrefetchedOnlineUrlFresh(
+            queueUrlResolvedAtMs[song.stableKey],
+            SystemClock.elapsedRealtime(),
+            sourceOnlineUrlMaxAgeMs(song.source),
+        )
+
+    private fun markQueueUrlResolved(song: Song) {
+        if (song.remoteStreamUrl != null) {
+            queueUrlResolvedAtMs[song.stableKey] = SystemClock.elapsedRealtime()
+        }
+    }
     private val listeningProcessId = UUID.randomUUID().toString()
     private var queueItemUidSequence = 0L
     private val listeningClock = ListeningClock {
@@ -883,6 +898,10 @@ class PlayerController @Inject constructor(
     internal val hasPendingStartupPlayback: Boolean
         get() = startupActions.hasPendingPlayback
 
+    fun nudgeInterruptionRecovery() {
+        interruptionHandler?.nudgeOnAppForeground()
+    }
+
     fun triggerAutoPlayOnAppLaunch(isForegroundActivity: () -> Boolean) {
         val pauseRevAtLaunch = explicitPauseRevision
         scope.launch {
@@ -1009,12 +1028,28 @@ class PlayerController @Inject constructor(
             if (request != lazyOnlineQueueRequest || lazyOnlineQueueIndex != index) return@launch
             val playable = if (cached != null && target.source != MusicSource.PLUGIN) {
                 cached.song
-            } else if (target.isLocal || (target.remoteStreamUrl != null && target.source != MusicSource.PLUGIN)) {
+            } else if (target.isLocal || (hasFreshPrefetchedStreamUrl(target) && target.source != MusicSource.PLUGIN)) {
                 target
             } else {
-                val resolution = try { remoteMusicRepository.resolvePlayback(target) }
+                val resolveTarget = if (target.remoteStreamUrl != null) {
+                    target.copy(remoteStreamUrl = null)
+                } else target
+                var resolution = try { remoteMusicRepository.resolvePlayback(resolveTarget) }
                 catch (e: kotlinx.coroutines.CancellationException) { throw e }
                 catch (_: Exception) { RemoteMusicRepository.PlaybackResolution(null, "播放地址暂时无法读取，请重试") }
+                var retryIndex = 0
+                while (resolution.song == null &&
+                    retryIndex < ONLINE_RESOLUTION_RETRY_DELAYS_MS.size &&
+                    shouldRetryOnlinePlaybackResolution(resolution, target.source) &&
+                    request == lazyOnlineQueueRequest
+                ) {
+                    delay(ONLINE_RESOLUTION_RETRY_DELAYS_MS[retryIndex++])
+                    if (request != lazyOnlineQueueRequest) return@launch
+                    resolution = try { remoteMusicRepository.resolvePlayback(resolveTarget) }
+                    catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                    catch (_: Exception) { RemoteMusicRepository.PlaybackResolution(null, "播放地址暂时无法读取，请重试") }
+                }
+                resolution.song?.let(::markQueueUrlResolved)
                 if (request != lazyOnlineQueueRequest) return@launch
                 resolution.song ?: run {
                     playbackResolutionFailureNotice(
@@ -1209,19 +1244,24 @@ class PlayerController @Inject constructor(
                     launch {
                         if (request != lazyOnlineQueueRequest || lazyOnlineQueueIndex == null) return@launch
                         val target = queueSongs.getOrNull(originalIndex) ?: return@launch
-                        if (target.isLocal || target.source == MusicSource.PLUGIN || target.remoteStreamUrl != null) return@launch
+                        if (target.isLocal || target.source == MusicSource.PLUGIN ||
+                            hasFreshPrefetchedStreamUrl(target)) return@launch
+                        val resolveTarget = if (target.remoteStreamUrl != null) {
+                            target.copy(remoteStreamUrl = null)
+                        } else target
 
                         val playable = if (supportsCancelableQueueResolution(target.source)) {
                             val myJob = coroutineContext[Job] ?: prefetchJob
                             pendingQueuePrefetch[myJob] = target.stableKey to (target.source != MusicSource.SPOTIFY)
-                            try { remoteMusicRepository.resolvePlayback(target).song }
+                            try { remoteMusicRepository.resolvePlayback(resolveTarget).song }
                             finally { pendingQueuePrefetch.remove(myJob) }
                         } else {
-                            remoteMusicRepository.resolvePlayback(target).song
+                            remoteMusicRepository.resolvePlayback(resolveTarget).song
                         } ?: return@launch
+                        markQueueUrlResolved(playable)
                         if (request != lazyOnlineQueueRequest || lazyOnlineQueueIndex == null) return@launch
                         val liveIndex = queueSongs.indexOfFirst { it.stableKey == target.stableKey }
-                        if (liveIndex >= 0 && queueSongs[liveIndex].remoteStreamUrl == null) {
+                        if (liveIndex >= 0 && !hasFreshPrefetchedStreamUrl(queueSongs[liveIndex])) {
                             queueSongs[liveIndex] = playable
                         }
                     }
@@ -2751,6 +2791,9 @@ class PlayerController @Inject constructor(
                 .distinctUntilChanged()
                 .collect { hasSubscribers ->
                     if (hasSubscribers) {
+                        playerInstance?.takeIf { it.mediaItemCount > 0 }?.let { active ->
+                            _positionMs.value = active.currentPosition.coerceAtLeast(0L)
+                        }
                         wakePositionTicker()
                     } else if (hadSubscribers) {
                         playerInstance?.takeIf { it.isPlaying }?.let { active ->
@@ -2764,7 +2807,9 @@ class PlayerController @Inject constructor(
             while (true) {
                 val p = playerInstance
                 val actuallyPlaying = p?.isPlaying == true
-                val workPending = p?.playWhenReady == true || p?.playbackState == Player.STATE_BUFFERING ||
+                val unsuppressedPlayIntent = p?.playWhenReady == true &&
+                    p.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE
+                val workPending = unsuppressedPlayIntent || p?.playbackState == Player.STATE_BUFFERING ||
                     _isPlaying.value || _onlineTransitionPending.value || _qualitySwitching.value ||
                     pendingQueueResolution?.isActive == true || emptyTimelineResumeJob?.isActive == true ||
                     startupRestoreJob?.isActive == true
@@ -2792,8 +2837,11 @@ class PlayerController @Inject constructor(
                 } else {
                     positionTickerIdleSamplesSkipped++
                 }
-                if (actuallyPlaying && p != null) publishPlayingProgress(p)
-                if (positionTickerIntervalMs > PlaybackClockCadence.PLAYING_INTERVAL_MS) {
+                if (actuallyPlaying && p != null) publishPlayingProgress(p, background = backgroundPlaying)
+                if (!actuallyPlaying && !workPending) {
+                    // Event-driven park: zero idle wakeups while paused; resumes immediately on any playback event.
+                    positionTickerWakeups.receive()
+                } else if (positionTickerIntervalMs > PlaybackClockCadence.PLAYING_INTERVAL_MS) {
                     withTimeoutOrNull(positionTickerIntervalMs) { positionTickerWakeups.receive() }
                 } else {
                     delay(positionTickerIntervalMs)
@@ -2802,10 +2850,13 @@ class PlayerController @Inject constructor(
         }
     }
 
-    private fun publishPlayingProgress(p: ExoPlayer) {
-        _positionMs.value = p.currentPosition.coerceAtLeast(0L)
+    private fun publishPlayingProgress(p: ExoPlayer, background: Boolean = false) {
+        if (!background || _positionMs.subscriptionCount.value > 0) {
+            _positionMs.value = p.currentPosition.coerceAtLeast(0L)
+        }
         val now = SystemClock.elapsedRealtime()
-        if (now - lastProgressSaveMonotonicMs >= PROGRESS_PERSIST_INTERVAL_MS) {
+        val persistInterval = if (background) BACKGROUND_PROGRESS_PERSIST_INTERVAL_MS else PROGRESS_PERSIST_INTERVAL_MS
+        if (now - lastProgressSaveMonotonicMs >= persistInterval) {
             flushPendingStats(songStableKey = _currentSong.value?.stableKey, player = p)
         }
     }

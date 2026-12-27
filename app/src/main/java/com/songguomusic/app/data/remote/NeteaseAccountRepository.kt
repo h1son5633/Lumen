@@ -368,10 +368,14 @@ class NeteaseAccountRepository @Inject constructor(
 
     suspend fun validateStoredSession(): Boolean {
         val current = session.first() ?: return false
-        val request = runCatching { fetchProfile(current.cookie, current.profile) }
-        // 离线或服务短暂异常时保留本机会话，只有服务明确返回无效账号时才清除。
-        if (request.isFailure) return true
-        val profile = request.getOrNull()
+        val profile = try {
+            fetchProfile(current.cookie, current.profile)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // 离线或服务短暂异常时保留本机会话，只有服务明确返回无效账号时才清除。
+            return true
+        }
         if (profile == null) {
             clearSession()
             return false
@@ -597,11 +601,31 @@ class NeteaseAccountRepository @Inject constructor(
                     publishCatalogRefresh(owner, MetadataRefreshState(
                         isRefreshing = true, updatedAtMs = previous?.updatedAtMs, isCached = previous != null))
                     try {
-                        val response = api.userPlaylists(current.profile.userId, cookie = current.cookie)
-                        if (response.code != 200) throw MetadataResponseException(response.code,
-                            "网易云歌单加载失败（${response.code}）")
-                        check(response.playlist.all { it.id > 0 && it.trackCount >= 0 }) { "网易云歌单目录响应不完整" }
-                        val loaded = response.playlist.mapIndexed { index, playlist ->
+                        val rawPlaylists = mutableListOf<NeteasePlaylist>()
+                        val seenIds = mutableSetOf<Long>()
+                        var offset = 0
+                        val pageLimit = 100
+                        while (offset < 2_000) {
+                            val response = api.userPlaylists(
+                                uid = current.profile.userId,
+                                limit = pageLimit,
+                                offset = offset,
+                                cookie = current.cookie,
+                            )
+                            if (response.code != 200) throw MetadataResponseException(response.code,
+                                "网易云歌单加载失败（${response.code}）")
+                            check(response.playlist.all { it.id > 0 && it.trackCount >= 0 }) { "网易云歌单目录响应不完整" }
+                            var addedInPage = 0
+                            response.playlist.forEach { pl ->
+                                if (seenIds.add(pl.id)) {
+                                    rawPlaylists += pl
+                                    addedInPage++
+                                }
+                            }
+                            if (!response.more || response.playlist.isEmpty() || addedInPage == 0) break
+                            offset += response.playlist.size
+                        }
+                        val loaded = rawPlaylists.mapIndexed { index, playlist ->
                             val owned = playlist.creator?.userId == current.profile.userId
                             RemotePlaylist(id = playlist.id, name = playlist.name,
                                 coverUrl = httpsUrl(playlist.coverImgUrl), trackCount = playlist.trackCount,
@@ -1122,7 +1146,7 @@ class NeteaseAccountRepository @Inject constructor(
                             playlist.tracks.mapNotNull(NeteaseTrack::privilege).forEach { privilegesById[it.id] = it }
                             val detailGate = Semaphore(3)
                             val detailResponses = coroutineScope {
-                                ids.filterNot(tracksById::containsKey).chunked(200).map { batch ->
+                                ids.filterNot(tracksById::containsKey).distinct().chunked(200).map { batch ->
                                     async {
                                         detailGate.withPermit {
                                             val c = batch.joinToString(prefix = "[", postfix = "]") { "{\"id\":$it}" }
@@ -1146,7 +1170,7 @@ class NeteaseAccountRepository @Inject constructor(
                                 id = playlist.id,
                                 name = playlist.name,
                                 coverUrl = httpsUrl(playlist.coverImgUrl),
-                                trackCount = playlist.trackCount.takeIf { it > 0 } ?: orderedTracks.size,
+                                trackCount = orderedTracks.size,
                                 playCount = playlist.playCount,
                                 creatorName = playlist.creator?.nickname.orEmpty(),
                                 owned = playlist.creator?.userId == current.profile.userId,
@@ -1162,8 +1186,8 @@ class NeteaseAccountRepository @Inject constructor(
                                 if (playlistAccountEpoch.get() != owner.epoch || playlistCacheAccountId != owner.accountId ||
                                     loadRevision.get() != requestedRevision) throw CancellationException("Playlist changed")
                                 playlistCache.update { all ->
-                                    if (all.any { it.id == playlistId }) all.map { if (it.id == playlistId) meta else it }
-                                    else all + meta
+                                    if (all.none { it.id == playlistId }) all
+                                    else all.map { if (it.id == playlistId) meta else it }
                                 }
                                 playlistSongsCache.update { it + (playlistId to CachedNeteaseSongs(updatedAt, result,
                                     owner.accountId, playlistSongNetworkRevision.incrementAndGet())) }
@@ -1634,7 +1658,8 @@ class NeteaseAccountRepository @Inject constructor(
         previous: NeteaseSessionProfile? = null,
     ): NeteaseSessionProfile? {
         val response = api.account(cookie)
-        if (response.code != 200) return null
+        if (response.code == 301) return null
+        if (response.code != 200) error("网易云账号校验暂时不可用（${response.code}）")
         return response.profile?.toSessionProfile(response.account, previous)
     }
 
@@ -1642,9 +1667,13 @@ class NeteaseAccountRepository @Inject constructor(
         cookie: String,
         profile: NeteaseSessionProfile,
     ): NeteaseSessionProfile {
-        val response = runCatching {
+        val response = try {
             cryptoClient.vipInfo(cookie, profile.userId)
-        }.getOrNull() ?: return profile
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        } ?: return profile
         val active = response.svipActiveOrNull() ?: return profile
         return profile.copy(
             svipKnown = true,
@@ -2114,7 +2143,9 @@ private class NeteaseCryptoClient(
 /** Cookie 只以 AES/GCM 密文落盘；密钥由 Android Keystore 持有且不可导出。 */
 internal class NeteaseSessionCrypto {
     private val alias = "songguo_netease_session_v1"
-    private val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+    private val keyStore by lazy { KeyStore.getInstance("AndroidKeyStore").apply { load(null) } }
+    @Volatile
+    private var cachedKey: SecretKey? = null
 
     fun encrypt(value: String): String {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
@@ -2132,14 +2163,21 @@ internal class NeteaseSessionCrypto {
     }
 
     private fun getOrCreateKey(): SecretKey {
-        (keyStore.getKey(alias, null) as? SecretKey)?.let { return it }
-        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
-        generator.init(
-            KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
-                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                .build()
-        )
-        return generator.generateKey()
+        cachedKey?.let { return it }
+        return synchronized(this) {
+            cachedKey?.let { return@synchronized it }
+            val resolved = (keyStore.getKey(alias, null) as? SecretKey) ?: run {
+                val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+                generator.init(
+                    KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                        .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                        .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                        .build(),
+                )
+                generator.generateKey()
+            }
+            cachedKey = resolved
+            resolved
+        }
     }
 }

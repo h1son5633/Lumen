@@ -256,11 +256,24 @@ android {
 
 
 
+    androidResources {
+
+        localeFilters += listOf("zh", "zh-rCN", "zh-rTW", "en")
+
+    }
+
     packaging {
 
         resources {
 
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += listOf(
+                "/META-INF/{AL2.0,LGPL2.1}",
+                "/META-INF/*.version",
+                "/META-INF/*.kotlin_module",
+                "/META-INF/com/android/build/gradle/aar-metadata.properties",
+                "DebugProbesKt.bin",
+                "kotlin-tooling-metadata.json",
+            )
 
         }
 

@@ -1,6 +1,7 @@
 package com.songguomusic.app.data.local
 
 import android.content.Context
+import android.os.Build
 import android.provider.MediaStore
 import com.songguomusic.app.data.model.Song
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -8,6 +9,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
+
+internal fun mediaStoreSongSelection(sdk: Int): String = buildList {
+    add("${MediaStore.Audio.Media.IS_MUSIC} != 0")
+    add("${MediaStore.Audio.Media.SIZE} > 0")
+    if (sdk >= Build.VERSION_CODES.Q) add("${MediaStore.Audio.Media.IS_PENDING} = 0")
+    if (sdk >= Build.VERSION_CODES.R) add("${MediaStore.Audio.Media.IS_TRASHED} = 0")
+}.joinToString(" AND ")
 
 /** 通过 MediaStore 扫描本地音乐 */
 @Singleton
@@ -32,7 +40,7 @@ class MediaStoreDataSource @Inject constructor(
             context.contentResolver.query(
                 MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
                 projection,
-                "${MediaStore.Audio.Media.IS_MUSIC} != 0",
+                mediaStoreSongSelection(Build.VERSION.SDK_INT),
                 null,
                 MediaStore.Audio.Media.DEFAULT_SORT_ORDER,
             )?.use { cursor ->

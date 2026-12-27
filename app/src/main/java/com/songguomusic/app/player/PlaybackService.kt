@@ -106,14 +106,7 @@ class PlaybackService : MediaSessionService() {
         addSession(session)
         serviceScope.launch {
             combine(playerController.onlineTransitionPending, playerController.interruptionResumePending) { _, _ -> Unit }
-                .drop(1).collect {
-                try {
-                    triggerNotificationUpdate()
-                } catch (error: IllegalStateException) {
-                    if (android.os.Build.VERSION.SDK_INT < 31 || error !is android.app.ForegroundServiceStartNotAllowedException) throw error
-                    playerController.onPlaybackServiceStartRejected()
-                }
-            }
+                .drop(1).collect { safeTriggerNotificationUpdate() }
         }
         serviceScope.launch {
             favorites.observe(playerController.currentSong).collect {
@@ -181,7 +174,7 @@ class PlaybackService : MediaSessionService() {
                 // normal pipeline, bypassing this hold once so it can demote the old service.
                 releaseOnlineTransitionGrace = true
                 try {
-                    triggerNotificationUpdate()
+                    safeTriggerNotificationUpdate()
                 } finally {
                     releaseOnlineTransitionGrace = false
                 }
@@ -201,6 +194,15 @@ class PlaybackService : MediaSessionService() {
         ))
     }
 
+    private fun safeTriggerNotificationUpdate() {
+        try {
+            triggerNotificationUpdate()
+        } catch (error: IllegalStateException) {
+            if (android.os.Build.VERSION.SDK_INT < 31 || error !is android.app.ForegroundServiceStartNotAllowedException) throw error
+            playerController.onPlaybackServiceStartRejected()
+        }
+    }
+
     /** Rebuild current artwork through the same live-state foreground policy as player events. */
     private fun refreshNotificationAfterArtwork(session: MediaSession) {
         if (mediaSession !== session || !isSessionAdded(session) || pendingArtworkNotificationSession === session) return
@@ -208,11 +210,14 @@ class PlaybackService : MediaSessionService() {
         artworkNotificationHandler.post {
             if (pendingArtworkNotificationSession !== session) return@post
             pendingArtworkNotificationSession = null
-            if (mediaSession === session && isSessionAdded(session)) triggerNotificationUpdate()
+            if (mediaSession === session && isSessionAdded(session)) safeTriggerNotificationUpdate()
         }
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
+        if (playerController.interruptionResumePending.value ||
+            playerController.onlineTransitionPending.value
+        ) return
         val player = playerController.player
         if (!player.playWhenReady ||
             player.mediaItemCount == 0 ||
