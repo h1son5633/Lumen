@@ -1568,6 +1568,12 @@ private fun AppRootContent(measureHomeStartup: Boolean, motionSettingsReady: Boo
                     navigateTo(CatalogRoutes.album(it))
                     navController.currentBackStackEntry?.id?.takeIf { id -> id != from }?.let { id -> catalogOriginAnchors[id] = anchor }
                 },
+                onOpenPlaylist = { playlist ->
+                    val id = playlist.id.toLongOrNull()
+                    if (playlist.source == MusicSource.NETEASE && id != null && id > 0L) {
+                        navigateTo(Routes.neteasePlaylist(id))
+                    }
+                },
                 onPrepareSongOpen = { target, album, pickerHandoff, returnSource ->
                     // Preserve the accepted opener while an asynchronous identity request runs.
                     val requestOwner = navController.currentBackStackEntry?.id

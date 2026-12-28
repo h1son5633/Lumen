@@ -190,6 +190,12 @@ fun HomeScreen(
     val neteaseRadarCount by viewModel.neteaseRadarCount.collectAsStateWithLifecycle()
     val neteaseRadarSongs by viewModel.neteaseRadarSongs.collectAsStateWithLifecycle()
     val neteaseRadarMosaic by viewModel.neteaseRadarMosaicSnapshot.collectAsStateWithLifecycle()
+    val neteaseRoamCoverUrl by viewModel.neteaseRoamCoverUrl.collectAsStateWithLifecycle()
+    val neteaseHeartbeatCoverUrl by viewModel.neteaseHeartbeatCoverUrl.collectAsStateWithLifecycle()
+    val neteaseRoamBusy by viewModel.neteaseRoamBusy.collectAsStateWithLifecycle()
+    val neteaseHeartbeatBusy by viewModel.neteaseHeartbeatBusy.collectAsStateWithLifecycle()
+    val activeNeteaseMode by viewModel.activeNeteaseMode.collectAsStateWithLifecycle()
+    val playerIsPlaying by viewModel.playerIsPlaying.collectAsStateWithLifecycle()
     val qqLoggedIn by viewModel.qqLoggedIn.collectAsStateWithLifecycle()
     val qqDailyCount by viewModel.qqDailyCount.collectAsStateWithLifecycle()
     val qqDailySongs by viewModel.qqDailySongs.collectAsStateWithLifecycle()
@@ -249,8 +255,10 @@ fun HomeScreen(
             loggedIn && (selectedBuiltin == null || selectedBuiltin == card.musicSource.name)
         }
     }
+    val showNeteaseModePair = !pluginSelected && neteaseLoggedIn &&
+        (selectedBuiltin == null || selectedBuiltin == MusicSource.NETEASE.name)
     val requestedContent = HomeSourcePresentation(browsingSource, recommendations, recentPlayback,
-        selectedPlugin, pluginHomeState, resolvedPluginSelection != null)
+        selectedPlugin, pluginHomeState, resolvedPluginSelection != null, showNeteaseModePair)
     var lastReadyContent by remember(viewModel) { mutableStateOf<HomeSourcePresentation?>(null) }
     val retainedContent = lastReadyContent?.takeIf { it.source != browsingSource && !dataReady }
     val displayedContent = retainedContent ?: requestedContent
@@ -497,6 +505,22 @@ fun HomeScreen(
                         onArtworkSettled = if (onHome) onArtworkSettled else { _ -> },
                         onClick = { if (canOpen()) onOpenDaily(visual.musicSource, visual.collection) },
                     )
+                }
+                module == HomeModule.NETEASE_MODE_PAIR -> {
+                    if (content.showNeteaseModes || !onHome) {
+                        HomeNeteaseModesRow(
+                            roamCoverUrl = neteaseRoamCoverUrl.takeIf { onHome && !retiring },
+                            heartbeatCoverUrl = neteaseHeartbeatCoverUrl.takeIf { onHome && !retiring },
+                            roamBusy = neteaseRoamBusy && onHome && !retiring,
+                            heartbeatBusy = neteaseHeartbeatBusy && onHome && !retiring,
+                            activeMode = activeNeteaseMode.takeIf { onHome && !retiring },
+                            isPlaying = playerIsPlaying,
+                            clickEnabled = onHome && !lifted && !retiring && !editingCards && content.showNeteaseModes,
+                            onStartRoam = { if (canOpen()) viewModel.startNeteasePersonalFm() },
+                            onStartHeartbeat = { if (canOpen()) viewModel.startNeteaseHeartbeat() },
+                            modifier = Modifier.progressivePageItem().testTag("home_motion_netease_modes"),
+                        )
+                    }
                 }
                 module == HomeModule.PLUGIN_RECOMMENDATIONS -> {
                     val plugin = content.plugin
@@ -799,10 +823,12 @@ private data class HomeSourcePresentation(
     val plugin: PluginAppSource?,
     val pluginState: PluginHomeState,
     val pluginResolved: Boolean,
+    val showNeteaseModes: Boolean = false,
 )
 
 private fun HomeSourcePresentation.availableModules(): List<HomeModule> = HomeModule.entries.filter { module ->
     module.recommendationProvider?.let(recommendations::containsKey) ?: when (module) {
+        HomeModule.NETEASE_MODE_PAIR -> showNeteaseModes
         HomeModule.PLUGIN_RECOMMENDATIONS -> plugin != null
         HomeModule.WEEKLY_LISTENING, HomeModule.LISTENING_CURVE, HomeModule.NETEASE_LISTEN_STATS -> true
         HomeModule.RECENT_PLAYBACK -> recents.isNotEmpty()

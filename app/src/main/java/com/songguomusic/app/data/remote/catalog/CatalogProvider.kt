@@ -5,6 +5,7 @@ import com.songguomusic.app.data.model.CatalogAlbumDetail
 import com.songguomusic.app.data.model.CatalogArtist
 import com.songguomusic.app.data.model.CatalogArtistDetail
 import com.songguomusic.app.data.model.CatalogPage
+import com.songguomusic.app.data.model.CatalogPlaylist
 import com.songguomusic.app.data.model.MusicSource
 import com.songguomusic.app.data.model.Song
 import com.songguomusic.app.data.model.SongCatalogReferences
@@ -16,6 +17,8 @@ interface CatalogProvider {
     suspend fun searchArtists(query: String, offset: Int, limit: Int): CatalogPage<CatalogArtist>
     suspend fun searchAlbums(query: String, offset: Int, limit: Int): CatalogPage<CatalogAlbum> =
         throw CatalogLoadException("该音源暂不支持专辑搜索")
+    suspend fun searchPlaylists(query: String, offset: Int, limit: Int): CatalogPage<CatalogPlaylist> =
+        throw CatalogLoadException("该音源暂不支持歌单搜索")
     suspend fun getArtist(artist: CatalogArtist): CatalogArtistDetail
     suspend fun getArtistSongs(artist: CatalogArtist, offset: Int, limit: Int): CatalogPage<Song>
     suspend fun getArtistAlbums(artist: CatalogArtist, offset: Int, limit: Int): CatalogPage<CatalogAlbum>

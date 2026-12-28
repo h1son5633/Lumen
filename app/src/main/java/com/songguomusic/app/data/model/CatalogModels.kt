@@ -33,6 +33,19 @@ data class CatalogAlbum(
 }
 
 @Serializable
+data class CatalogPlaylist(
+    val source: MusicSource,
+    val id: String,
+    val name: String,
+    val creatorName: String = "",
+    val artworkUrl: String? = null,
+    val trackCount: Int? = null,
+    val playCount: Long? = null,
+) {
+    val stableKey: String get() = "playlist:${source.name}:$id"
+}
+
+@Serializable
 data class CatalogPage<T>(
     val items: List<T>,
     val nextOffset: Int? = null,
@@ -67,3 +80,7 @@ val MusicSource.supportsArtistCatalog: Boolean
 /** Album search is a distinct capability; unsupported sources never borrow song results. */
 val MusicSource.supportsAlbumCatalog: Boolean
     get() = this == MusicSource.NETEASE || this == MusicSource.QQ || this == MusicSource.KUGOU
+
+/** Public playlist search; opening reuses the existing playlist detail pages. */
+val MusicSource.supportsPlaylistCatalog: Boolean
+    get() = this == MusicSource.NETEASE

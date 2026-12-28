@@ -705,6 +705,94 @@ object LumenIcons {
         }.build()
     }
 
+
+    val Roam: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "LumenRoam", defaultWidth = 24.dp, defaultHeight = 24.dp,
+            viewportWidth = 24f, viewportHeight = 24f,
+        ).apply {
+            path(fill = SolidColor(Color.Black), pathFillType = PathFillType.EvenOdd) {
+                moveTo(5.0f, 11.9f)
+                arcTo(6.7f, 6.7f, 0.0f, true, false, 18.4f, 11.9f)
+                arcTo(6.7f, 6.7f, 0.0f, true, false, 5.0f, 11.9f)
+                close()
+                moveTo(9.35f, 11.9f)
+                arcTo(2.35f, 2.35f, 0.0f, true, false, 14.05f, 11.9f)
+                arcTo(2.35f, 2.35f, 0.0f, true, false, 9.35f, 11.9f)
+                close()
+            }
+            path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 1.9f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(2.5f, 14.8f)
+                curveTo(1.7f, 12.9f, 4.5f, 10.0f, 9.6f, 8.0f)
+                curveTo(14.7f, 6.0f, 19.7f, 5.8f, 20.9f, 7.6f)
+                curveTo(22.1f, 9.4f, 19.1f, 12.6f, 13.8f, 14.7f)
+                curveTo(8.6f, 16.8f, 3.5f, 16.7f, 2.5f, 14.8f)
+                close()
+            }
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(18.9f, 14.8f)
+                quadTo(19.15f, 14.1f, 19.4f, 14.8f)
+                lineTo(20.0f, 16.4f)
+                lineTo(21.6f, 17.0f)
+                quadTo(22.3f, 17.25f, 21.6f, 17.5f)
+                lineTo(20.0f, 18.1f)
+                lineTo(19.4f, 19.7f)
+                quadTo(19.15f, 20.4f, 18.9f, 19.7f)
+                lineTo(18.3f, 18.1f)
+                lineTo(16.7f, 17.5f)
+                quadTo(16.0f, 17.25f, 16.7f, 17.0f)
+                lineTo(18.3f, 16.4f)
+                close()
+            }
+        }.build()
+    }
+
+    val Heartbeat: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "LumenHeartbeat", defaultWidth = 24.dp, defaultHeight = 24.dp,
+            viewportWidth = 24f, viewportHeight = 24f,
+        ).apply {
+            path(fill = SolidColor(Color.Black), pathFillType = PathFillType.EvenOdd) {
+                moveTo(12.0f, 20.9f)
+                curveTo(11.6f, 20.9f, 11.2f, 20.75f, 10.85f, 20.45f)
+                curveTo(6.15f, 16.45f, 2.5f, 13.25f, 2.5f, 8.95f)
+                curveTo(2.5f, 5.65f, 5.05f, 3.2f, 8.2f, 3.2f)
+                curveTo(9.95f, 3.2f, 11.35f, 4.0f, 12.0f, 5.15f)
+                curveTo(12.65f, 4.0f, 14.05f, 3.2f, 15.8f, 3.2f)
+                curveTo(18.95f, 3.2f, 21.5f, 5.65f, 21.5f, 8.95f)
+                curveTo(21.5f, 13.25f, 17.85f, 16.45f, 13.15f, 20.45f)
+                curveTo(12.8f, 20.75f, 12.4f, 20.9f, 12.0f, 20.9f)
+                close()
+                moveTo(5.5f, 10.65f)
+                curveTo(5.1f, 10.65f, 4.8f, 10.95f, 4.8f, 11.35f)
+                curveTo(4.8f, 11.75f, 5.1f, 12.05f, 5.5f, 12.05f)
+                lineTo(8.05f, 12.05f)
+                curveTo(8.35f, 12.05f, 8.62f, 11.86f, 8.72f, 11.58f)
+                lineTo(9.65f, 9.05f)
+                lineTo(11.25f, 14.65f)
+                curveTo(11.35f, 14.98f, 11.65f, 15.2f, 11.98f, 15.2f)
+                curveTo(12.31f, 15.2f, 12.6f, 14.97f, 12.69f, 14.65f)
+                lineTo(13.92f, 10.35f)
+                lineTo(14.55f, 11.65f)
+                curveTo(14.68f, 11.9f, 14.94f, 12.05f, 15.22f, 12.05f)
+                lineTo(18.5f, 12.05f)
+                curveTo(18.9f, 12.05f, 19.2f, 11.75f, 19.2f, 11.35f)
+                curveTo(19.2f, 10.95f, 18.9f, 10.65f, 18.5f, 10.65f)
+                lineTo(15.68f, 10.65f)
+                lineTo(14.55f, 8.35f)
+                curveTo(14.41f, 8.08f, 14.13f, 7.92f, 13.83f, 7.95f)
+                curveTo(13.53f, 7.98f, 13.28f, 8.19f, 13.19f, 8.48f)
+                lineTo(11.98f, 12.7f)
+                lineTo(10.38f, 7.15f)
+                curveTo(10.29f, 6.83f, 10.0f, 6.6f, 9.67f, 6.6f)
+                curveTo(9.34f, 6.6f, 9.05f, 6.81f, 8.95f, 7.12f)
+                lineTo(7.52f, 10.65f)
+                lineTo(5.5f, 10.65f)
+                close()
+            }
+        }.build()
+    }
+
     val FavoriteFilled: ImageVector by lazy {
         ImageVector.Builder(
             name = "LumenFavoriteFilled", defaultWidth = 24.dp, defaultHeight = 24.dp,

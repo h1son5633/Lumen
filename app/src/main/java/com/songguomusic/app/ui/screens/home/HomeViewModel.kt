@@ -29,6 +29,7 @@ import com.songguomusic.app.data.remote.PrivateRadarPreview
 import com.songguomusic.app.data.repository.MusicRepository
 import com.songguomusic.app.player.PlayerController
 import com.songguomusic.app.player.collectionPlaybackStartIndex
+import com.songguomusic.app.ui.components.AppNoticeCenter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -170,6 +171,52 @@ class HomeViewModel @Inject constructor(
     val neteaseRadarSongs = MutableStateFlow<List<Song>>(emptyList())
     val neteaseRadarArtwork = MutableStateFlow<Uri?>(null)
     internal val neteaseRadarMosaicSnapshot = MutableStateFlow<RecommendationMosaicSnapshot?>(null)
+    val neteaseRoamBusy = MutableStateFlow(false)
+    val neteaseHeartbeatBusy = MutableStateFlow(false)
+    val activeNeteaseMode: StateFlow<String?> = playerController.queuePlaylistKey
+        .map { key ->
+            when (key) {
+                NETEASE_FM_PLAYLIST_KEY -> "FM"
+                NETEASE_HEARTBEAT_PLAYLIST_KEY -> "HEARTBEAT"
+                else -> null
+            }
+        }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), null)
+    val neteaseRoamCoverUrl: StateFlow<String?> = combine(
+        activeNeteaseMode,
+        playerController.currentSong,
+        neteaseAccountRepository.personalFmPreviewSongs,
+    ) { mode, current, preview ->
+        if (mode == "FM") {
+            current?.remoteArtworkUrl?.takeIf(String::isNotBlank)
+                ?: preview.firstNotNullOfOrNull { it.remoteArtworkUrl?.takeIf(String::isNotBlank) }
+        } else {
+            preview.firstNotNullOfOrNull { it.remoteArtworkUrl?.takeIf(String::isNotBlank) }
+        }
+    }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), null)
+    val neteaseHeartbeatCoverUrl: StateFlow<String?> = combine(
+        activeNeteaseMode,
+        playerController.currentSong,
+        neteaseAccountRepository.heartbeatPreviewSongs,
+        neteaseAccountRepository.likedPlaylistCoverUrl,
+    ) { mode, current, preview, likedCover ->
+        val likedCoverKey = likedCover?.substringAfterLast('/')?.substringBefore('?')?.takeIf(String::isNotBlank)
+        val previewCover = preview
+            .firstNotNullOfOrNull { song ->
+                song.remoteArtworkUrl?.takeIf { url ->
+                    url.isNotBlank() &&
+                        (likedCoverKey == null || url.substringAfterLast('/').substringBefore('?') != likedCoverKey)
+                }
+            }
+            ?: preview.firstNotNullOfOrNull { it.remoteArtworkUrl?.takeIf(String::isNotBlank) }
+        if (mode == "HEARTBEAT") {
+            current?.remoteArtworkUrl?.takeIf(String::isNotBlank) ?: previewCover ?: likedCover
+        } else {
+            previewCover ?: likedCover
+        }
+    }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), null)
+    val playerIsPlaying: StateFlow<Boolean> = playerController.isPlaying
     val qqLoggedIn = MutableStateFlow(false)
     val qqDailyCount = MutableStateFlow<Int?>(null)
     val qqDailySongs = MutableStateFlow<List<Song>>(emptyList())
@@ -503,6 +550,7 @@ class HomeViewModel @Inject constructor(
                 }
         }
         observeNeteaseRadar()
+        observeNeteaseModes()
         observePlatformDaily(MusicSource.QQ, qqLoggedIn, qqDailyCount, qqDailySongs)
         observePlatformDaily(MusicSource.KUGOU, kugouLoggedIn, kugouDailyCount, kugouDailySongs)
     }
@@ -645,6 +693,148 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    /** Loads Roam/Heartbeat card artwork; preview caches carry their own TTL. */
+    private fun observeNeteaseModes() {
+        viewModelScope.launch {
+            combine(
+                neteaseAccountRepository.session
+                    .map { it?.profile?.userId?.takeIf { id -> id > 0 }?.toString().orEmpty() },
+                neteaseHomeResume,
+            ) { accountId, resume -> accountId to resume }
+                .distinctUntilChanged()
+                .collectLatest { (accountId, _) ->
+                    if (accountId.isBlank()) return@collectLatest
+                    runCatching { neteaseAccountRepository.restorePersonalFmPreviewDiskCache() }
+                    runCatching { neteaseAccountRepository.restoreHeartbeatPreviewDiskCache() }
+                    coroutineScope {
+                        launch {
+                            try {
+                                neteaseAccountRepository.loadPersonalFmPreview(forceRefresh = false)
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (_: Exception) {
+                                // Keep cached FM preview cover if network is temporarily unavailable.
+                            }
+                        }
+                        launch {
+                            if (neteaseAccountRepository.playlistCatalog.value.none { it.favorite && it.coverUrl.isNotBlank() }) {
+                                runCatching { neteaseAccountRepository.loadPlaylists(forceRefresh = false) }
+                            }
+                            try {
+                                neteaseAccountRepository.loadHeartbeatPreview(forceRefresh = false)
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (_: Exception) {
+                                // Best-effort cover load for 心动模式 card.
+                            }
+                        }
+                    }
+                }
+        }
+    }
+
+    internal fun startNeteasePersonalFm() {
+        viewModelScope.launch {
+            try {
+                playNeteasePersonalFm { true }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                AppNoticeCenter.post(error.message ?: "私人漫游暂时无法开启", failure = true)
+            }
+        }
+    }
+
+    internal fun startNeteaseHeartbeat() {
+        viewModelScope.launch {
+            try {
+                playNeteaseHeartbeat { true }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                AppNoticeCenter.post(error.message ?: "心动模式暂时无法开启", failure = true)
+            }
+        }
+    }
+
+    internal suspend fun playNeteasePersonalFm(requestCurrent: () -> Boolean): Boolean {
+        if (activeNeteaseMode.value == "FM") {
+            playerController.togglePlay()
+            return true
+        }
+        if (neteaseRoamBusy.value || neteaseHeartbeatBusy.value) return false
+        val guard = playerController.captureHistoryPlaybackGuard()
+        neteaseRoamBusy.value = true
+        try {
+            val songs = neteaseAccountRepository.loadPersonalFm(batches = 3)
+            currentCoroutineContext().ensureActive()
+            if (!requestCurrent() || !playerController.isHistoryPlaybackGuardCurrent(guard)) return false
+            return startNeteaseModeQueue(
+                songs = songs,
+                label = "私人漫游",
+                playlistKey = NETEASE_FM_PLAYLIST_KEY,
+                guardCurrent = { playerController.isHistoryPlaybackGuardCurrent(guard) },
+                requestCurrent = requestCurrent,
+            )
+        } finally {
+            neteaseRoamBusy.value = false
+        }
+    }
+
+    internal suspend fun playNeteaseHeartbeat(requestCurrent: () -> Boolean): Boolean {
+        if (activeNeteaseMode.value == "HEARTBEAT") {
+            playerController.togglePlay()
+            return true
+        }
+        if (neteaseRoamBusy.value || neteaseHeartbeatBusy.value) return false
+        val guard = playerController.captureHistoryPlaybackGuard()
+        neteaseHeartbeatBusy.value = true
+        try {
+            val preferredSeed = playerController.currentSong.value
+                ?.takeIf { it.source == MusicSource.NETEASE }
+                ?.id
+            val songs = neteaseAccountRepository.loadHeartbeatSongs(preferredSeedSongId = preferredSeed)
+            currentCoroutineContext().ensureActive()
+            if (!requestCurrent() || !playerController.isHistoryPlaybackGuardCurrent(guard)) return false
+            return startNeteaseModeQueue(
+                songs = songs,
+                label = "心动模式",
+                playlistKey = NETEASE_HEARTBEAT_PLAYLIST_KEY,
+                guardCurrent = { playerController.isHistoryPlaybackGuardCurrent(guard) },
+                requestCurrent = requestCurrent,
+            )
+        } finally {
+            neteaseHeartbeatBusy.value = false
+        }
+    }
+
+    private suspend fun startNeteaseModeQueue(
+        songs: List<Song>,
+        label: String,
+        playlistKey: String,
+        guardCurrent: () -> Boolean,
+        requestCurrent: () -> Boolean,
+    ): Boolean {
+        val first = songs.firstOrNull() ?: error("${label}暂无可播放歌曲")
+        playerController.warmTrackForPlayback(first)
+        val resolution = remoteMusicRepository.resolvePlayback(first)
+        currentCoroutineContext().ensureActive()
+        if (!requestCurrent() || !guardCurrent() || resolution.externalStarted) return false
+        val coverUrl = first.remoteArtworkUrl
+        val playable = resolution.song ?: error(resolution.message ?: "${label}歌曲暂时无法播放")
+        check(playable.stableKey == first.stableKey) { "歌曲信息已变化，请重试" }
+        playerController.playOnlineQueue(
+            songs = songs,
+            startIndex = 0,
+            playableCurrent = playable,
+            source = label,
+            playlistKey = playlistKey,
+            playlistArtworkUrl = coverUrl,
+        )
+        resolution.message?.let { recommendationPlaybackNotice.value = it }
+        return true
+    }
+
     internal fun playPluginRecommendation(card: PluginHomeCard) {
         val source = activePluginSource.value ?: return
         val sourceKey = "plugin:${source.id}"
@@ -772,4 +962,9 @@ class HomeViewModel @Inject constructor(
         }
         allSongs.value.orEmpty()
     }
+    private companion object {
+        const val NETEASE_FM_PLAYLIST_KEY = com.songguomusic.app.data.remote.NETEASE_PERSONAL_FM_PLAYLIST_KEY
+        const val NETEASE_HEARTBEAT_PLAYLIST_KEY = "NETEASE:HEARTBEAT"
+    }
+
 }

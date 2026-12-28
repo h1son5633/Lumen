@@ -368,6 +368,7 @@ enum class HomeModule(
 ) {
     NETEASE_DAILY("recommendation:NETEASE", RecommendationProvider.NETEASE),
     NETEASE_RADAR("recommendation:NETEASE_RADAR", RecommendationProvider.NETEASE_RADAR),
+    NETEASE_MODE_PAIR("recommendation:NETEASE_MODES"),
     QQ_DAILY("recommendation:QQ", RecommendationProvider.QQ),
     KUGOU_DAILY("recommendation:KUGOU", RecommendationProvider.KUGOU),
     PLUGIN_RECOMMENDATIONS("plugin_recommendations"),
@@ -383,6 +384,7 @@ private val legacyHomeModuleOrder = HomeModule.entries.filterNot { it == HomeMod
 val DEFAULT_HOME_MODULE_ORDER: List<HomeModule> = listOf(
     HomeModule.NETEASE_DAILY,
     HomeModule.NETEASE_RADAR,
+    HomeModule.NETEASE_MODE_PAIR,
     HomeModule.QQ_DAILY,
     HomeModule.KUGOU_DAILY,
     HomeModule.PLUGIN_RECOMMENDATIONS,
@@ -417,7 +419,17 @@ internal fun restoredHomeModuleLayout(
     }
     val defaults = if (legacyProviders.isEmpty()) DEFAULT_HOME_MODULE_ORDER
         else legacyProviders.mapNotNull(homeModulesByProvider::get) + legacyHomeModuleOrder
-    val order = (savedOrder.orEmpty() + defaults.map(HomeModule::id)).filter(String::isNotBlank).distinct()
+    var order = (savedOrder.orEmpty() + defaults.map(HomeModule::id)).filter(String::isNotBlank).distinct()
+    // 漫游/心动双卡是后加入的模块：旧存档里还没有这个 id 时插到私人雷达后面并默认显示；
+    // 存档里已有（用户自己收起或排过序）则完全尊重存档。
+    val modesId = HomeModule.NETEASE_MODE_PAIR.id
+    if (savedOrder != null && modesId !in savedOrder) {
+        val anchorIndex = order.indexOf(HomeModule.NETEASE_RADAR.id)
+            .takeIf { it >= 0 } ?: order.indexOf(HomeModule.NETEASE_DAILY.id)
+        order = (order - modesId).toMutableList().apply {
+            add(if (anchorIndex >= 0) (anchorIndex + 1).coerceAtMost(size) else 0, modesId)
+        }
+    }
     // Keep unknown IDs so a temporary downgrade preserves unavailable module settings.
     val hiddenIds = hidden.filterTo(linkedSetOf(), String::isNotBlank)
     // 听歌足迹是后加入的卡片：旧存档里还没有这个 id 时默认收进托盘（与新装一致）；

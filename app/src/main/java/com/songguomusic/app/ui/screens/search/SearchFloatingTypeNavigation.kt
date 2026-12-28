@@ -116,12 +116,14 @@ private val SearchResultKind.label: String get() = when (this) {
     SearchResultKind.SONGS -> "歌曲"
     SearchResultKind.ARTISTS -> "歌手"
     SearchResultKind.ALBUMS -> "专辑"
+    SearchResultKind.PLAYLISTS -> "歌单"
 }
 private val SearchResultKind.glyph: SoftLiquidGlyph
     get() = when (this) {
         SearchResultKind.SONGS -> SoftLiquidGlyph.LIBRARY
         SearchResultKind.ARTISTS -> SoftLiquidGlyph.USER
         SearchResultKind.ALBUMS -> SoftLiquidGlyph.ALBUM
+        SearchResultKind.PLAYLISTS -> SoftLiquidGlyph.QUEUE
     }
 
 /** The real dock's two-stage optical navigation, scoped to this source's search kinds. */

@@ -45,6 +45,7 @@ import com.songguomusic.app.data.model.withoutResolvedPlaybackQuality
 import com.songguomusic.app.data.listening.ListeningRecordRepository
 import com.songguomusic.app.data.listening.ListeningTrackMetadata
 import com.songguomusic.app.data.remote.NeteaseAccountRepository
+import com.songguomusic.app.data.remote.NETEASE_PERSONAL_FM_PLAYLIST_KEY
 import com.songguomusic.app.data.remote.NeteaseListenSyncReporter
 import com.songguomusic.app.data.remote.PlatformAccountRepository
 import com.songguomusic.app.player.listening.*
@@ -305,6 +306,10 @@ class PlayerController @Inject constructor(
             if (enteringLazyQueue) updatePlaybackWakeMode(C.WAKE_MODE_NETWORK)
         }
     private val onlineShuffleNavigator = ShuffleQueueNavigator()
+    private var personalFmQueueEpoch = 0L
+    private var personalFmExtendJob: Deferred<Int>? = null
+    private var personalFmTailAdvanceJob: Job? = null
+    private var personalFmLastFailedAtElapsedMs = 0L
     private var lazyOnlineQueueRequest = 0L
     // NETEASE can share a matching in-flight URL read; QQ and KUGOU reads are independent.
     // Spotify is deliberately excluded because its resolver starts external playback.
@@ -680,7 +685,144 @@ class PlayerController @Inject constructor(
     // The process prefix keeps persisted listening items distinct across sessions.
     private fun nextQueueItemUid(): String = "$listeningProcessId:${++queueItemUidSequence}"
 
+    private fun resetPersonalFmExtension() {
+        personalFmQueueEpoch++
+        personalFmExtendJob?.cancel()
+        personalFmExtendJob = null
+        personalFmTailAdvanceJob?.cancel()
+        personalFmTailAdvanceJob = null
+        personalFmLastFailedAtElapsedMs = 0L
+    }
+
+    /** Proactively or reactively loads fresh Netease Personal FM batches and appends them to the tail of the FM queue. */
+    private fun maybeExtendPersonalFmQueue(
+        currentIndex: Int? = lazyOnlineQueueIndex,
+        force: Boolean = false,
+    ): Deferred<Int>? {
+        if (_queuePlaylistKey.value != NETEASE_PERSONAL_FM_PLAYLIST_KEY) return null
+        val index = currentIndex?.takeIf { it in queueSongs.indices } ?: return null
+        if (lazyOnlineQueueIndex == null) return null
+        if (!force) {
+            val shuffleRemaining = if (_playMode.value == PlayMode.SHUFFLE) {
+                onlineShuffleNavigator.remainingCount(queueSongs.size, index)
+            } else {
+                0
+            }
+            if (!shouldProactivelyExtendPersonalFm(
+                    playlistKey = _queuePlaylistKey.value,
+                    fmPlaylistKey = NETEASE_PERSONAL_FM_PLAYLIST_KEY,
+                    queueSize = queueSongs.size,
+                    currentIndex = index,
+                    playMode = _playMode.value,
+                    shuffleRemainingCount = shuffleRemaining,
+                )
+            ) {
+                return null
+            }
+            val now = SystemClock.elapsedRealtime()
+            if (personalFmLastFailedAtElapsedMs > 0L && now - personalFmLastFailedAtElapsedMs < 15_000L) {
+                return null
+            }
+        }
+        personalFmExtendJob?.takeIf { it.isActive }?.let { return it }
+        val expectedEpoch = personalFmQueueEpoch
+        val existingNeteaseIds = queueSongs.mapNotNullTo(HashSet(queueSongs.size)) { song -> song.id.takeIf { song.source == MusicSource.NETEASE } }
+        val deferred = scope.async {
+            val fetched = try {
+                neteaseAccounts.loadPersonalFm(
+                    batches = 3,
+                    excludeSongIds = existingNeteaseIds,
+                    updatePreviewCache = true,
+                )
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                if (personalFmQueueEpoch == expectedEpoch) {
+                    personalFmLastFailedAtElapsedMs = SystemClock.elapsedRealtime()
+                }
+                Log.w(TAG, "Personal FM auto-extend failed: ${error.message}")
+                return@async 0
+            }
+            if (personalFmQueueEpoch != expectedEpoch ||
+                _queuePlaylistKey.value != NETEASE_PERSONAL_FM_PLAYLIST_KEY ||
+                lazyOnlineQueueIndex == null
+            ) {
+                return@async 0
+            }
+            val fresh = filterFreshPersonalFmSongs(fetched, queueSongs)
+            if (fresh.isEmpty()) return@async 0
+            fresh.forEach { song ->
+                queueSongs.add(song)
+                queueItemUids.add(nextQueueItemUid())
+            }
+            val liveIndex = lazyOnlineQueueIndex?.takeIf { it in queueSongs.indices } ?: 0
+            if (_playMode.value == PlayMode.SHUFFLE) {
+                onlineShuffleNavigator.appendRange(queueSongs.size, liveIndex)
+            }
+            personalFmLastFailedAtElapsedMs = 0L
+            _queue.value = queueSongs.toList()
+            prefetchNavigationRevision.value++
+            persistCurrentQueue()
+            prefetchOnlineQueueAround(liveIndex)
+            Log.d(TAG, "Personal FM extended +${fresh.size} tracks (total=${queueSongs.size})")
+            fresh.size
+        }
+        personalFmExtendJob = deferred
+        deferred.invokeOnCompletion {
+            if (personalFmExtendJob === deferred) personalFmExtendJob = null
+        }
+        return deferred
+    }
+
+    private fun shouldAwaitPersonalFmTail(currentIndex: Int): Boolean {
+        val shuffleRemaining = if (_playMode.value == PlayMode.SHUFFLE) {
+            onlineShuffleNavigator.remainingCount(queueSongs.size, currentIndex)
+        } else {
+            0
+        }
+        return shouldAwaitPersonalFmAtTail(
+            playlistKey = _queuePlaylistKey.value,
+            fmPlaylistKey = NETEASE_PERSONAL_FM_PLAYLIST_KEY,
+            queueSize = queueSongs.size,
+            currentIndex = currentIndex,
+            playMode = _playMode.value,
+            shuffleRemainingCount = shuffleRemaining,
+        )
+    }
+
+    /** Awaits an urgent FM tail fetch before advancing so hitting Next or finishing the last song keeps roaming smoothly. */
+    private fun advancePersonalFmAtTail(currentIndex: Int) {
+        personalFmTailAdvanceJob?.cancel()
+        val expectedEpoch = personalFmQueueEpoch
+        val expectedRequest = lazyOnlineQueueRequest
+        val previousSize = queueSongs.size
+        val job = scope.launch {
+            val added = maybeExtendPersonalFmQueue(currentIndex, force = true)?.await() ?: 0
+            if (personalFmQueueEpoch != expectedEpoch ||
+                lazyOnlineQueueRequest != expectedRequest ||
+                lazyOnlineQueueIndex != currentIndex ||
+                queueSongs.isEmpty()
+            ) {
+                return@launch
+            }
+            val target = if (added > 0 && _playMode.value != PlayMode.SHUFFLE && previousSize in queueSongs.indices) {
+                previousSize
+            } else {
+                nextLazyQueueIndex(currentIndex)
+            }
+            if (target in queueSongs.indices) {
+                playLazyOnlineQueueAt(target)
+            }
+        }
+        personalFmTailAdvanceJob = job
+        job.invokeOnCompletion {
+            if (personalFmTailAdvanceJob === job) personalFmTailAdvanceJob = null
+        }
+    }
+
+
     private fun resetListeningQueue() {
+        resetPersonalFmExtension()
         historyPlaybackIntentEpoch++
         firstOnlineQueuePrefetchUid = null
         queueItemUids.clear()
@@ -1012,6 +1154,7 @@ class PlayerController @Inject constructor(
         playbackFailureNotices.clear()
         lazyOnlineQueueIndex = index
         _currentSong.value = target
+        maybeExtendPersonalFmQueue(index)
         prefetchNavigationRevision.value++
         _positionMs.value = positionMs
         _durationMs.value = target.durationMs.coerceAtLeast(0L)
@@ -1533,9 +1676,12 @@ class PlayerController @Inject constructor(
                                     _playMode.value != PlayMode.REPEAT_ONE &&
                                     queueSongs.isNotEmpty()
                                 ) {
-                                    val nextIndex = nextLazyQueueIndex(lazyIndex)
                                     listeningIntent(ListeningEndReason.FINISHED)
-                                    playLazyOnlineQueueAt(nextIndex)
+                                    if (shouldAwaitPersonalFmTail(lazyIndex)) {
+                                        advancePersonalFmAtTail(lazyIndex)
+                                    } else {
+                                        playLazyOnlineQueueAt(nextLazyQueueIndex(lazyIndex))
+                                    }
                                 } else {
                                     _isPlaying.value = false
                                 }
@@ -2500,7 +2646,11 @@ class PlayerController @Inject constructor(
         prepareForExplicitPlayback()
         val restoredIndex = lazyOnlineQueueIndex
         if (restoredIndex != null && queueSongs.isNotEmpty()) {
-            playLazyOnlineQueueAt(nextLazyQueueIndex(restoredIndex))
+            if (shouldAwaitPersonalFmTail(restoredIndex)) {
+                advancePersonalFmAtTail(restoredIndex)
+            } else {
+                playLazyOnlineQueueAt(nextLazyQueueIndex(restoredIndex))
+            }
             return
         }
         if (player.hasNextMediaItem()) {

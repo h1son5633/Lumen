@@ -81,6 +81,8 @@ enum class SoftLiquidGlyph {
     UPDATE_DOWNLOAD,
     STATEMENT,
     ALBUM,
+    NETEASE_ROAM,
+    NETEASE_HEARTBEAT,
 }
 
 /**
@@ -311,4 +313,6 @@ internal fun lumenVectorFor(glyph: SoftLiquidGlyph): ImageVector = when (glyph) 
     SoftLiquidGlyph.UPDATE_DOWNLOAD -> LumenIcons.UpdateDownload
     SoftLiquidGlyph.STATEMENT -> LumenIcons.Statement
     SoftLiquidGlyph.ALBUM -> LumenIcons.Album
+    SoftLiquidGlyph.NETEASE_ROAM -> LumenIcons.Roam
+    SoftLiquidGlyph.NETEASE_HEARTBEAT -> LumenIcons.Heartbeat
 }

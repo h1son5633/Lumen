@@ -5,6 +5,7 @@ import com.songguomusic.app.data.model.CatalogAlbumDetail
 import com.songguomusic.app.data.model.CatalogArtist
 import com.songguomusic.app.data.model.CatalogArtistDetail
 import com.songguomusic.app.data.model.CatalogPage
+import com.songguomusic.app.data.model.CatalogPlaylist
 import com.songguomusic.app.data.model.MusicSource
 import com.songguomusic.app.data.model.Song
 import com.songguomusic.app.data.model.SongCatalogReferences
@@ -62,6 +63,16 @@ class NeteaseCatalogProvider @Inject constructor(
         val size = limit.coerceIn(1, 100)
         return parseNeteaseAlbumSearch(read("api/search/get/web", mapOf(
             "s" to keyword, "type" to "10", "offset" to "$start", "limit" to "$size",
+        )), start, size)
+    }
+
+    override suspend fun searchPlaylists(query: String, offset: Int, limit: Int): CatalogPage<CatalogPlaylist> {
+        val keyword = query.trim()
+        if (keyword.isEmpty()) return CatalogPage(emptyList(), total = 0)
+        val start = offset.coerceAtLeast(0)
+        val size = limit.coerceIn(1, 50)
+        return parseNeteasePlaylistSearch(read("api/search/get/web", mapOf(
+            "s" to keyword, "type" to "1000", "offset" to "$start", "limit" to "$size",
         )), start, size)
     }
 
@@ -379,3 +390,32 @@ private fun JsonObject.text(key: String): String? = (this[key] as? JsonPrimitive
 private fun JsonObject.number(key: String): Int? = (this[key] as? JsonPrimitive)?.intOrNull
 private fun JsonObject.long(key: String): Long? = (this[key] as? JsonPrimitive)?.longOrNull
 private fun JsonObject.boolean(key: String): Boolean? = (this[key] as? JsonPrimitive)?.booleanOrNull
+
+internal fun parseNeteasePlaylistSearch(root: JsonObject, offset: Int, limit: Int): CatalogPage<CatalogPlaylist> {
+    requireNeteaseCatalogSuccess(root)
+    val result = root.obj("result") ?: throw invalidNeteaseCatalog()
+    val total = result.number("playlistCount")?.takeIf { it >= 0 }
+    val rows = result.array("playlists") ?: if (total == 0) JsonArray(emptyList()) else throw invalidNeteaseCatalog()
+    val playlists = rows.mapNotNull { (it as? JsonObject)?.let(::parseNeteaseCatalogPlaylist) }
+        .distinctBy(CatalogPlaylist::stableKey)
+    if (rows.isNotEmpty() && playlists.isEmpty()) throw invalidNeteaseCatalog()
+    val end = offset.coerceAtLeast(0).toLong() + rows.size
+    val more = rows.isNotEmpty() && if (total != null) end < total else rows.size >= limit.coerceIn(1, 50)
+    return CatalogPage(playlists, end.takeIf { more && it <= Int.MAX_VALUE }?.toInt(), total)
+}
+
+internal fun parseNeteaseCatalogPlaylist(raw: JsonObject): CatalogPlaylist? {
+    val id = raw.long("id")?.takeIf { it > 0L } ?: return null
+    val name = raw.text("name")?.trim()?.takeIf(String::isNotEmpty) ?: return null
+    val cover = neteaseCatalogArtwork(raw.text("coverImgUrl")) ?: neteaseCatalogArtwork(raw.text("picUrl"))
+    val creator = raw.obj("creator")?.text("nickname")?.trim().orEmpty()
+    return CatalogPlaylist(
+        source = MusicSource.NETEASE,
+        id = id.toString(),
+        name = name,
+        creatorName = creator,
+        artworkUrl = cover,
+        trackCount = raw.number("trackCount")?.takeIf { it >= 0 },
+        playCount = raw.long("playCount")?.takeIf { it >= 0L },
+    )
+}

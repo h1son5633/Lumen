@@ -30,6 +30,7 @@ class MusicCatalogRepository internal constructor(
     private val providers = providers.associateBy(CatalogProvider::source)
     private val searches = SuspendingLruCache<String, CatalogPage<CatalogArtist>>(24, 180_000)
     private val albumSearches = SuspendingLruCache<String, CatalogPage<CatalogAlbum>>(24, 180_000)
+    private val playlistSearches = SuspendingLruCache<String, CatalogPage<CatalogPlaylist>>(24, 180_000)
     val metadataChanges = metadata.metadataChanges
     fun metadataRefreshState(key: CatalogMetadataChange) = metadata.refreshState(key)
     private val references = SuspendingLruCache<String, SongCatalogReferences>(100, 600_000)
@@ -72,6 +73,22 @@ class MusicCatalogRepository internal constructor(
         return if (source == MusicSource.KUGOU) load() else checkNotNull(
             albumSearches.getOrLoad("${source.name}:$text:$start:$size") { load() },
         )
+    }
+
+    suspend fun searchPlaylists(
+        source: MusicSource, query: String, offset: Int = 0, limit: Int = 30,
+    ): CatalogPage<CatalogPlaylist> {
+        if (!source.supportsPlaylistCatalog) throw CatalogLoadException("该音源暂不支持歌单搜索")
+        val text = query.trim()
+        if (text.isBlank()) return CatalogPage(emptyList(), total = 0)
+        val start = offset.coerceAtLeast(0)
+        val size = limit.coerceIn(1, 50)
+        return checkNotNull(playlistSearches.getOrLoad("${source.name}:$text:$start:$size") { catalogWork {
+            provider(source).searchPlaylists(text, start, size).let { page ->
+                page.copy(items = page.items.filter { it.source == source && it.isValidCatalogReference() }
+                    .distinctBy(CatalogPlaylist::stableKey)).forwardOnly(start)
+            }
+        } })
     }
 
     suspend fun getArtist(artist: CatalogArtist, force: Boolean = false): CatalogArtistDetail {
@@ -221,6 +238,7 @@ internal fun validCatalogId(source: MusicSource, id: String): Boolean = when (so
 
 internal fun CatalogArtist.isValidCatalogReference(): Boolean = validCatalogId(source, id)
 internal fun CatalogAlbum.isValidCatalogReference(): Boolean = validCatalogId(source, id)
+internal fun CatalogPlaylist.isValidCatalogReference(): Boolean = validCatalogId(source, id)
 
 internal fun isMissingCatalogArtistPortrait(source: MusicSource, url: String?): Boolean =
     url.isNullOrBlank() || (source == MusicSource.NETEASE && url.substringBefore('?').substringAfterLast('/') in

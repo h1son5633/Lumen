@@ -59,6 +59,7 @@ class CatalogReturnTarget internal constructor(
 data class CatalogNavigationActions(
     val openArtist: (CatalogArtist) -> Unit = {},
     val openAlbum: (CatalogAlbum) -> Unit = {},
+    val openPlaylist: (CatalogPlaylist) -> Unit = {},
     val viewSongArtists: (Song, CatalogReturnTarget?) -> Unit = { _, _ -> },
     val viewSongAlbum: (Song, CatalogReturnTarget?) -> Unit = { _, _ -> },
     val viewSongComments: (Song) -> Unit = {},
@@ -103,6 +104,7 @@ fun rememberSourceCatalogNavigation(): CatalogNavigationActions {
         actions.copy(
             openArtist = { if (valid()) actions.openArtist(it) },
             openAlbum = { if (valid()) actions.openAlbum(it) },
+            openPlaylist = { if (valid()) actions.openPlaylist(it) },
             viewSongArtists = { song, returnTarget -> if (valid()) actions.viewSongArtists(song, returnTarget) },
             viewSongAlbum = { song, returnTarget -> if (valid()) actions.viewSongAlbum(song, returnTarget) },
             viewSongComments = { if (valid()) actions.viewSongComments(it) },
@@ -199,6 +201,7 @@ class CatalogEntryViewModel @Inject constructor(private val repository: MusicCat
 internal fun CatalogNavigationHost(
     onOpenArtist: (CatalogArtist) -> Unit,
     onOpenAlbum: (CatalogAlbum) -> Unit,
+    onOpenPlaylist: (CatalogPlaylist) -> Unit = {},
     onPrepareSongOpen: (Song, Boolean, GlassDialogPageHandoff?, CatalogReturnTarget?) -> ((CatalogArtist?) -> Unit),
     routeKey: String?,
     entryKeyProvider: () -> String?,
@@ -213,6 +216,7 @@ internal fun CatalogNavigationHost(
 ) {
     val currentArtist by rememberUpdatedState(onOpenArtist)
     val currentAlbum by rememberUpdatedState(onOpenAlbum)
+    val currentPlaylist by rememberUpdatedState(onOpenPlaylist)
     val prepareSongOpen by rememberUpdatedState(onPrepareSongOpen)
     val currentEntryKey by rememberUpdatedState(entryKeyProvider)
     val currentDetail by rememberUpdatedState(currentDetailMatches)
@@ -279,6 +283,7 @@ internal fun CatalogNavigationHost(
             isCurrentDetail = { currentDetail(it) },
             openArtist = { currentArtist(it) },
             openAlbum = { currentAlbum(it) },
+            openPlaylist = { currentPlaylist(it) },
             viewSongArtists = artists@{ song, returnTarget ->
                 val owner = currentEntryKey()
                 val retained = artistPickerPanel
