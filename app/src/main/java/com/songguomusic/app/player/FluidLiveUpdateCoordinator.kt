@@ -68,6 +68,7 @@ class FluidLiveUpdateCoordinator @Inject constructor(
     private var sleepTimerTickJob: Job? = null
     private var updateReadyDismissJob: Job? = null
     private var expCoverLoadJob: Job? = null
+    private var expLyricScrollJob: Job? = null
 
     @Volatile private var lastSleepTimerState: SleepTimerState = SleepTimerState()
     @Volatile private var lastExpLyricText: String = ""
@@ -334,15 +335,46 @@ class FluidLiveUpdateCoordinator @Inject constructor(
             }.getOrNull() ?: return@launch
             if (cachedExpCoverKey == expectedKey && lastExpLyricSongKey == expectedKey && lastExpLyricText.isNotEmpty()) {
                 cachedExpCoverBitmap = rounded
-                postExperimentalLyricCard(lastExpLyricText, lastExpLyricSubtitle, rounded)
+                // While the chip window is scrolling, the scroll loop picks the cover up on its
+                // next tick; reposting here would restart the scroll from the line start.
+                if (expLyricScrollJob?.isActive != true) {
+                    postExperimentalLyricCard(lastExpLyricText, lastExpLyricSubtitle, rounded)
+                }
             }
         }
     }
 
+    /**
+     * Capsule layout: music-note icon on the left, fixed ~10-CJK-char window on the right.
+     * Lines longer than the window scroll left inside it (one code point per tick, reposting the
+     * same notification); the system chip has no native marquee, so the window is advanced here.
+     * Short lines post once and stay still. The expanded card still shows the full line as title.
+     */
     private fun postExperimentalLyricCard(line: String, subtitle: String, cover: Bitmap?) {
-        // Fit cleanly inside ColorOS right-wing camera-split pill (~5-6 CJK or 12 ASCII visual units)
-        // before the right-edge gradient fadeout starts.
-        val shortChip = formatExperimentalLyricShortChip(line, maxCodePoints = 14, maxVisualUnits = 12)
+        expLyricScrollJob?.cancel()
+        expLyricScrollJob = null
+        val maxOffset = lyricChipMaxOffset(line)
+        if (maxOffset <= 0) {
+            postExperimentalLyricChip(lyricChipWindow(line, 0), line, subtitle, cover)
+            return
+        }
+        expLyricScrollJob = scope.launch {
+            var offset = 0
+            while (true) {
+                postExperimentalLyricChip(
+                    lyricChipWindow(line, offset),
+                    line,
+                    subtitle,
+                    cachedExpCoverBitmap ?: cover,
+                )
+                if (offset >= maxOffset) break
+                offset++
+                delay(EXPERIMENTAL_LYRIC_SCROLL_STEP_MS)
+            }
+        }
+    }
+
+    private fun postExperimentalLyricChip(windowText: String, line: String, subtitle: String, cover: Bitmap?) {
         FluidLiveUpdatePublisher.postPromotedCompactCard(
             context = context,
             notificationId = FLUID_LIVE_UPDATE_NOTIFICATION_EXPERIMENTAL_LYRIC,
@@ -350,7 +382,7 @@ class FluidLiveUpdateCoordinator @Inject constructor(
             smallIconRes = R.drawable.ic_live_lyric_capsule,
             title = line,
             text = subtitle,
-            shortCriticalText = shortChip,
+            shortCriticalText = windowText,
             largeIcon = cover,
             ongoing = true,
             category = Notification.CATEGORY_STATUS,
@@ -378,6 +410,8 @@ class FluidLiveUpdateCoordinator @Inject constructor(
     }
 
     internal fun clearExperimentalLyric() {
+        expLyricScrollJob?.cancel()
+        expLyricScrollJob = null
         expCoverLoadJob?.cancel()
         expCoverLoadJob = null
         cachedExpCoverKey = null
@@ -395,6 +429,8 @@ class FluidLiveUpdateCoordinator @Inject constructor(
 
     private companion object {
         const val EXPERIMENTAL_LYRIC_MIN_INTERVAL_MS = 1_200L
+        /** Chip window scroll step: one code point left every 400 ms. */
+        const val EXPERIMENTAL_LYRIC_SCROLL_STEP_MS = 400L
         val COLOR_SLEEP_ACCENT = Color.parseColor("#5B8C75")
         val COLOR_MODEL_DOWNLOAD = Color.parseColor("#4D79A8")
         val COLOR_MODEL_VERIFY = Color.parseColor("#3E9B6E")

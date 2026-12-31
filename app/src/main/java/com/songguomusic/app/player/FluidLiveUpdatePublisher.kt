@@ -126,61 +126,78 @@ internal fun computeTwoStageModelProgress(percent: Int, verifying: Boolean): Int
     }
 }
 
+/** Visual width of one code point in chip units (CJK/wide = 2, Latin/ASCII = 1). */
+internal fun chipCodePointWidth(codePoint: Int): Int = if (codePoint <= 0x00FF) 1 else 2
+
+/** Total visual width of [text] in chip units. */
+internal fun chipVisualUnits(text: String): Int {
+    var units = 0
+    var idx = 0
+    while (idx < text.length) {
+        val cp = text.codePointAt(idx)
+        units += chipCodePointWidth(cp)
+        idx += Character.charCount(cp)
+    }
+    return units
+}
+
 /**
- * Truncates a lyric line safely by Unicode code points & visual width (CJK/wide = 2 units,
- * Latin/ASCII = 1 unit) so both Chinese and English lyrics fill the Fluid Cloud pill cleanly
- * without premature truncation or splitting UTF-16 surrogate pairs.
+ * Fixed-width scrolling window over a lyric line for the capsule chip: the window holds at most
+ * [maxVisualUnits] visual units (~10 CJK chars at the default 20) starting at code-point offset
+ * [offsetCodePoints]. Advancing the offset by 1 per tick makes the line move left inside the
+ * window. Returns "" when the offset is past the end of the line.
  */
-internal fun formatExperimentalLyricShortChip(
+internal fun lyricChipWindow(
     line: String,
-    maxCodePoints: Int = 14,
-    maxVisualUnits: Int = maxCodePoints.coerceAtLeast(2) * 2,
+    offsetCodePoints: Int,
+    maxVisualUnits: Int = LYRIC_CHIP_WINDOW_VISUAL_UNITS,
 ): String {
     val cleaned = line.replace('\r', ' ').replace('\n', ' ').trim().replace(Regex("\\s+"), " ")
-    if (cleaned.isEmpty() || maxCodePoints <= 0) return ""
-    val visualBudget = maxVisualUnits.coerceAtLeast(4)
-    val out = StringBuilder(cleaned.length)
+    if (cleaned.isEmpty() || maxVisualUnits <= 0) return ""
+    val totalCp = cleaned.codePointCount(0, cleaned.length)
+    val startCp = offsetCodePoints.coerceIn(0, totalCp)
+    if (startCp >= totalCp) return ""
+    var idx = cleaned.offsetByCodePoints(0, startCp)
+    val out = StringBuilder()
     var usedUnits = 0
-    var usedCp = 0
-    var idx = 0
-    var truncated = false
     while (idx < cleaned.length) {
         val cp = cleaned.codePointAt(idx)
-        val charCount = Character.charCount(cp)
-        val width = if (cp <= 0x00FF) 1 else 2
-        val nextUnits = usedUnits + width
-        val nextCp = usedCp + 1
-        if (nextUnits > visualBudget || nextCp > maxCodePoints) {
-            truncated = true
-            break
-        }
+        val width = chipCodePointWidth(cp)
+        if (usedUnits + width > maxVisualUnits) break
         out.appendCodePoint(cp)
-        usedUnits = nextUnits
-        usedCp = nextCp
-        idx += charCount
+        usedUnits += width
+        idx += Character.charCount(cp)
     }
-    if (!truncated) return out.toString()
-    // Reserve 2 visual units for ellipsis when truncated so right-wing text never clips mid-glyph
-    var trimmed = out.toString().trimEnd()
-    var trimmedUnits = 0
-    run {
-        var i = 0
-        while (i < trimmed.length) {
-            val cp = trimmed.codePointAt(i)
-            trimmedUnits += if (cp <= 0x00FF) 1 else 2
-            i += Character.charCount(cp)
-        }
-    }
-    while (trimmed.isNotEmpty() &&
-        (trimmed.codePointCount(0, trimmed.length) >= maxCodePoints || trimmedUnits > visualBudget - 2)
-    ) {
-        val lastOffset = trimmed.offsetByCodePoints(trimmed.length, -1)
-        val removedCp = trimmed.codePointAt(lastOffset)
-        trimmedUnits -= if (removedCp <= 0x00FF) 1 else 2
-        trimmed = trimmed.substring(0, lastOffset).trimEnd()
-    }
-    return if (trimmed.isEmpty()) "…" else "$trimmed…"
+    return out.toString().trim()
 }
+
+/** Largest scroll offset (in code points) at which the window still shows the tail of [line]. */
+internal fun lyricChipMaxOffset(
+    line: String,
+    maxVisualUnits: Int = LYRIC_CHIP_WINDOW_VISUAL_UNITS,
+): Int {
+    val cleaned = line.replace('\r', ' ').replace('\n', ' ').trim().replace(Regex("\\s+"), " ")
+    if (cleaned.isEmpty()) return 0
+    if (chipVisualUnits(cleaned) <= maxVisualUnits) return 0
+    // Walk from the end accumulating width until the window is full.
+    var idx = cleaned.length
+    var usedUnits = 0
+    var tailCp = 0
+    while (idx > 0) {
+        val prevIdx = cleaned.offsetByCodePoints(idx, -1)
+        val cp = cleaned.codePointAt(prevIdx)
+        val width = chipCodePointWidth(cp)
+        if (usedUnits + width > maxVisualUnits) break
+        usedUnits += width
+        tailCp++
+        idx = prevIdx
+    }
+    val totalCp = cleaned.codePointCount(0, cleaned.length)
+    return (totalCp - tailCp).coerceAtLeast(0)
+}
+
+/** Capsule lyric window width: 20 visual units ≈ 10 CJK chars (icon sits left of the window). */
+internal const val LYRIC_CHIP_WINDOW_VISUAL_UNITS = 20
 
 /**
  * Native Android 16+ / ColorOS 16+ Live Updates capsule publisher using 100% public SDK APIs.
