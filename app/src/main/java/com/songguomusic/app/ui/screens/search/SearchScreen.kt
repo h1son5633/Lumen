@@ -246,7 +246,6 @@ class SearchViewModel @Inject constructor(
     private val mutableNotice = MutableStateFlow<String?>(null)
     private val browsingSelection = mineLayoutRepository.sourceSwitcherSelection
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
-    private val activePluginSource = pluginAppRepository.activeSource
     private val mutableOnlineResultKey = MutableStateFlow<CatalogSearchKey?>(null)
     internal val onlineResultKey: StateFlow<CatalogSearchKey?> = mutableOnlineResultKey
     private val pluginResultScopes = mutableMapOf<String, String>()
@@ -270,8 +269,8 @@ class SearchViewModel @Inject constructor(
     val notice: StateFlow<String?> = mutableNotice
     val history: StateFlow<List<String>> = searchHistoryRepository.history
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    private val rememberedSource: StateFlow<MusicSource> = searchHistoryRepository.selectedSource
-        .stateIn(viewModelScope, SharingStarted.Eagerly, MusicSource.NETEASE)
+    private val rememberedSelection: StateFlow<String?> = searchHistoryRepository.selectedSourceSelection
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val builtInSources: StateFlow<List<MusicSource>> = combine(
         settingsRepository.onlyLoggedInSearchSources,
         accountRepository.session.map { it != null },
@@ -303,13 +302,13 @@ class SearchViewModel @Inject constructor(
         SearchAvailability(visibleSearchSourceOptions(sources, options.searchable.isNotEmpty()), options)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SearchAvailability())
     internal val sourceScope = combine(
-        browsingSelection, rememberedSource, searchAvailability, activePluginSource,
-    ) { selection, remembered, availability, plugin ->
-        resolveSearchSourceScope(selection, remembered, availability.sources,
-            availability.plugins.installed, availability.plugins.searchable, plugin)
+        browsingSelection, rememberedSelection, searchAvailability, pluginAppRepository.pluginSnapshots,
+    ) { browsing, remembered, availability, snapshots ->
+        resolveSearchSourceScope(remembered, browsing, availability.options(),
+            availability.plugins.installed, availability.plugins.searchable, snapshots)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SearchSourceScope(MusicSource.NETEASE))
-    val availableSources: StateFlow<List<MusicSource>> = searchAvailability.map { it.sources }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), SearchAvailability().sources)
+    val sourceOptions: StateFlow<List<SearchSourceOption>> = searchAvailability.map { it.options() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), SearchAvailability().options())
     private val selectedSource = sourceScope.map { it.source }.distinctUntilChanged()
     val onlineEnabled: StateFlow<Boolean> = settingsRepository.onlineSourceEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), true)
@@ -366,16 +365,6 @@ class SearchViewModel @Inject constructor(
                 }
         }
         viewModelScope.launch {
-            combine(browsingSelection, rememberedSource, availableSources) { selection, remembered, available ->
-                if (selection == null) fallbackSearchSource(remembered, available).takeIf { it != remembered }
-                else null
-            }.distinctUntilChanged().collectLatest { effective ->
-                if (effective != null && browsingSelection.value == null) {
-                    searchHistoryRepository.setSelectedSource(effective)
-                }
-            }
-        }
-        viewModelScope.launch {
             var lastRequestedSelection: String? = null
             combine(query, onlineEnabled, sourceScope, mutableResultKind, retryGeneration) { text, enabled, scope, kind, retry ->
                 CatalogSearchRequest(scope.key(text, kind), enabled, scope, retry)
@@ -412,8 +401,8 @@ class SearchViewModel @Inject constructor(
                 mutableOnlineResultKey.value = requestedKey
                 mutableOnlineLoading.value = true
                 val generation = searchGeneration
-                val selectionChanged = scope.browsingSelection != lastRequestedSelection
-                lastRequestedSelection = scope.browsingSelection
+                val selectionChanged = scope.selectionKey != lastRequestedSelection
+                lastRequestedSelection = scope.selectionKey
                 try {
                     // A source switch reuses the entered keyword immediately.
                     if (!selectionChanged) searchDelay.await(requestedKey)
@@ -471,7 +460,7 @@ class SearchViewModel @Inject constructor(
     private fun isCurrentSearch(generation: Long, key: CatalogSearchKey): Boolean {
         val scope = sourceScope.value
         return generation == searchGeneration && onlineEnabled.value &&
-            browsingSelection.value == scope.browsingSelection && scope.unavailableMessage == null &&
+            scope.unavailableMessage == null &&
             scope.key(query.value, mutableResultKind.value) == key
     }
 
@@ -479,9 +468,7 @@ class SearchViewModel @Inject constructor(
 
     private fun isCurrentResult(song: Song): Boolean {
         val scope = sourceScope.value
-        if (browsingSelection.value != scope.browsingSelection ||
-            scope.unavailableMessage != null || !scope.includes(song)
-        ) return false
+        if (scope.unavailableMessage != null || !scope.includes(song)) return false
         return if (song.source == MusicSource.LOCAL) {
             localResults.value.any { it.stableKey == song.stableKey }
         } else onlineEnabled.value && mutableOnlineResultKey.value == currentSearchKey() &&
@@ -556,7 +543,7 @@ class SearchViewModel @Inject constructor(
     }
 
     internal fun beginSearch(): String {
-        val source = browsingSelection.value
+        val source = sourceScope.value.selectionKey
         // The dock is available after closing search. Resume the text when it reopened on another source.
         val keyword = if (source != null && source != searchOpenedForSource) query.value else ""
         searchOpenedForSource = source
@@ -656,10 +643,11 @@ class SearchViewModel @Inject constructor(
         }
     }
 
-    fun setSelectedSource(source: MusicSource) {
-        if (browsingSelection.value != null || source !in availableSources.value) return
-        mutableResultKind.value = resolveSearchResultKind(source, mutableResultKind.value)
-        viewModelScope.launch { searchHistoryRepository.setSelectedSource(source) }
+    /** Free in-search source switch: independent of the browsing source, persisted. */
+    fun setSelectedSourceOption(option: SearchSourceOption) {
+        if (option.selectionKey !in sourceOptions.value.map(SearchSourceOption::selectionKey)) return
+        mutableResultKind.value = resolveSearchResultKind(option.source, mutableResultKind.value)
+        viewModelScope.launch { searchHistoryRepository.setSelectedSourceSelection(option.selectionKey) }
     }
 
     fun rememberQuery(text: String) {
@@ -922,7 +910,12 @@ private data class SearchPluginOptions(
 private data class SearchAvailability(
     val sources: List<MusicSource> = searchSourceOptions.filter { it != MusicSource.PLUGIN },
     val plugins: SearchPluginOptions = SearchPluginOptions(),
-)
+) {
+    fun options(): List<SearchSourceOption> = buildSearchSourceOptions(
+        sources,
+        plugins.installed.filter { it.manifest.id in plugins.searchable },
+    )
+}
 
 private data class CatalogSearchRequest(
     val key: CatalogSearchKey,
@@ -969,9 +962,9 @@ fun SearchScreen(
     val history by viewModel.history.collectAsStateWithLifecycle()
     val sourceScope by viewModel.sourceScope.collectAsStateWithLifecycle()
     val onlineResultKey by viewModel.onlineResultKey.collectAsStateWithLifecycle()
-    val availableSources by viewModel.availableSources.collectAsStateWithLifecycle()
+    val sourceOptions by viewModel.sourceOptions.collectAsStateWithLifecycle()
     var queryText by remember { mutableStateOf("") }
-    var sourceMenuExpanded by remember(sourceScope.browsingSelection) { mutableStateOf(false) }
+    var sourceMenuExpanded by remember(sourceScope.selectionKey) { mutableStateOf(false) }
 
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
@@ -1019,14 +1012,14 @@ fun SearchScreen(
                     leadingIcon = { Icon(LumenIcons.Search, contentDescription = null) },
                     trailingIcon = {
                         SearchSourceSelector(
+                            selectedSelectionKey = sourceScope.selectionKey,
                             selectedSource = sourceScope.source,
-                            onSelect = viewModel::setSelectedSource,
+                            onSelect = viewModel::setSelectedSourceOption,
                             expanded = sourceMenuExpanded,
                             onExpandedChange = { sourceMenuExpanded = it },
-                            availableSources = availableSources,
+                            options = sourceOptions,
                             pluginSourceName = sourceScope.pluginName,
                             pluginSourceId = sourceScope.pluginId,
-                            browsingSourceLocked = sourceScope.browsingSelection != null,
                         )
                     },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -1171,7 +1164,7 @@ internal fun SearchGlassOverlay(
     val history by viewModel.history.collectAsStateWithLifecycle()
     val sourceScope by viewModel.sourceScope.collectAsStateWithLifecycle()
     val onlineResultKey by viewModel.onlineResultKey.collectAsStateWithLifecycle()
-    val availableSources by viewModel.availableSources.collectAsStateWithLifecycle()
+    val sourceOptions by viewModel.sourceOptions.collectAsStateWithLifecycle()
     var queryText by remember { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
@@ -1208,7 +1201,7 @@ internal fun SearchGlassOverlay(
         }
         onDispose { reopenController?.unbind(panelMotion) }
     }
-    var sourceMenuExpanded by remember(sourceScope.browsingSelection) { mutableStateOf(false) }
+    var sourceMenuExpanded by remember(sourceScope.selectionKey) { mutableStateOf(false) }
     val fieldInk = if (compactSourceSelector) playbackGlassForegroundColor(ClearGlassInk) else ClearGlassInk
     val fieldSecondaryInk = if (compactSourceSelector) playbackGlassForegroundColor(ClearGlassSecondaryInk) else ClearGlassSecondaryInk
     val sourceSelectorInputAllowed by remember(panelMotion, compactSourceSelector) {
@@ -1437,14 +1430,14 @@ internal fun SearchGlassOverlay(
                         },
                     )
                         SearchSourceSelector(
+                            selectedSelectionKey = sourceScope.selectionKey,
                             selectedSource = sourceScope.source,
-                            onSelect = viewModel::setSelectedSource,
+                            onSelect = viewModel::setSelectedSourceOption,
                             expanded = sourceMenuExpanded && sourceSelectorInputAllowed,
                             onExpandedChange = { if (!it || sourceSelectorInputAllowed) sourceMenuExpanded = it },
-                            availableSources = availableSources,
+                            options = sourceOptions,
                             pluginSourceName = sourceScope.pluginName,
                             pluginSourceId = sourceScope.pluginId,
-                            browsingSourceLocked = sourceScope.browsingSelection != null,
                             compact = compactSourceSelector,
                             enabled = sourceSelectorInputAllowed,
                             ownerInline = sourceKey != null,
@@ -2021,13 +2014,6 @@ internal fun visibleSearchSourceOptions(
     } else builtIn
 }
 
-internal fun fallbackSearchSource(
-    selectedSource: MusicSource,
-    availableSources: List<MusicSource>,
-): MusicSource = selectedSource.takeIf { it in availableSources }
-    ?: availableSources.firstOrNull()
-    ?: MusicSource.LOCAL
-
 fun searchPlaceholder(source: MusicSource, pluginSourceName: String? = null): String = when (source) {
     MusicSource.NETEASE -> "搜索网易云音乐..."
     MusicSource.KUGOU -> "搜索酷狗音乐..."
@@ -2040,21 +2026,23 @@ fun searchPlaceholder(source: MusicSource, pluginSourceName: String? = null): St
 
 @Composable
 fun SearchSourceSelector(
+    selectedSelectionKey: String,
     selectedSource: MusicSource,
-    onSelect: (MusicSource) -> Unit,
+    onSelect: (SearchSourceOption) -> Unit,
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
-    availableSources: List<MusicSource> = searchSourceOptions,
+    options: List<SearchSourceOption>,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
     enabled: Boolean = true,
     ownerInline: Boolean = false,
     pluginSourceName: String? = null,
-    browsingSourceLocked: Boolean = false,
     pluginSourceId: String? = null,
     iconModifier: Modifier = Modifier,
 ) {
-    if (browsingSourceLocked) {
+    // Free in-search switching (upstream v1.0.44): the selector is only a
+    // static icon when there is nothing else to switch to.
+    if (options.size <= 1) {
         val size = if (compact) PageHeaderMetrics.TouchSize else 36.dp
         val iconSize = if (compact) PageHeaderMetrics.IconSize else 27.dp
         Box(modifier.size(size).testTag("search_active_source"), contentAlignment = Alignment.Center) {
@@ -2079,7 +2067,7 @@ fun SearchSourceSelector(
             if (!ownerInline || enabled) LiquidGlassDropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { onExpandedChange(false) },
-                modifier = Modifier.width((48 * availableSources.size).dp).height(48.dp),
+                modifier = Modifier.width((48 * options.size).dp).height(48.dp),
                 alignToAnchorEnd = true,
                 expandToLeft = true,
                 // The opener is a bare logo inside the search glass, with no outside shadow.
@@ -2089,31 +2077,31 @@ fun SearchSourceSelector(
             ) {
                 val requestImmediate = LocalGlassMenuImmediate.current
                 // Freeze order for the complete menu lifetime, including its returning frames.
-                val orderedSources = remember {
-                    availableSources.filterNot { it == selectedSource } +
-                        availableSources.filter { it == selectedSource }
+                val orderedOptions = remember {
+                    options.filterNot { it.selectionKey == selectedSelectionKey } +
+                        options.filter { it.selectionKey == selectedSelectionKey }
                 }
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Row(Modifier.horizontalScroll(rememberScrollState(), reverseScrolling = true),
                         verticalAlignment = Alignment.CenterVertically) {
-                        orderedSources.forEach { source ->
-                            key(source) {
+                        orderedOptions.forEach { option ->
+                            key(option.selectionKey) {
                                 IconButton(
-                                    enabled = enabled && source in availableSources,
+                                    enabled = enabled,
                                     elasticTap = true,
                                     modifier = Modifier.size(48.dp)
-                                        .testTag("topbar_search_source_option_${source.name}")
-                                        .semantics { selected = source == selectedSource },
+                                        .testTag("topbar_search_source_option_${option.pluginId ?: option.source.name}")
+                                        .semantics { selected = option.selectionKey == selectedSelectionKey },
                                     onClick = {
                                         // Submit the real source now; the owner still finishes its visual close.
                                         if (requestImmediate == null) {
-                                            onSelect(source)
+                                            onSelect(option)
                                             onExpandedChange(false)
-                                        } else requestImmediate { onSelect(source) }
+                                        } else requestImmediate { onSelect(option) }
                                     },
                                 ) {
-                                    SearchSourceIcon(source, Modifier.size(PageHeaderMetrics.IconSize),
-                                        pluginSourceName = pluginSourceName, pluginSourceId = pluginSourceId)
+                                    SearchSourceIcon(option.source, Modifier.size(PageHeaderMetrics.IconSize),
+                                        pluginSourceName = option.pluginName, pluginSourceId = option.pluginId)
                                 }
                             }
                         }
@@ -2149,17 +2137,17 @@ fun SearchSourceSelector(
             },
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                availableSources.filterNot { it == selectedSource }.forEach { source ->
+                options.filterNot { it.selectionKey == selectedSelectionKey }.forEach { option ->
                     IconButton(
                         onClick = {
-                            onSelect(source)
+                            onSelect(option)
                             onExpandedChange(false)
                         },
                         modifier = Modifier.size(33.dp),
                         elasticTap = true,
                     ) {
-                        SearchSourceIcon(source, Modifier.size(25.dp),
-                            pluginSourceName = pluginSourceName, pluginSourceId = pluginSourceId)
+                        SearchSourceIcon(option.source, Modifier.size(25.dp),
+                            pluginSourceName = option.pluginName, pluginSourceId = option.pluginId)
                     }
                 }
             }

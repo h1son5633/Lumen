@@ -95,6 +95,17 @@ class PluginAppRepository @Inject constructor(
     val activeSource: StateFlow<PluginAppSource?> = activeSelection.map { it?.source }
         .stateIn(scope, SharingStarted.Eagerly, null)
 
+    /**
+     * Snapshots of every enabled plugin, keyed by plugin id. The in-search
+     * source switcher can pick any searchable plugin, not only the browsing
+     * one, so search needs a snapshot per plugin (upstream v1.0.44).
+     */
+    internal val pluginSnapshots: StateFlow<Map<String, PluginAppSource>> = combine(
+        plugins.store.plugins, accounts,
+    ) { installed, _ ->
+        installed.filter { it.enabled }.associate { it.manifest.id to snapshot(it) }
+    }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
+
     init {
         scope.launch { plugins.initialize() }
         scope.launch {

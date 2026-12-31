@@ -78,9 +78,48 @@ internal class SearchRequestDebouncer<K>(private val waitMs: Long = 350L) {
     }
 }
 
+/**
+ * One selectable entry in the in-search source switcher (upstream v1.0.44
+ * "free inline search source switcher", adapted to Lumen). Built-in sources
+ * are one entry each; every searchable plugin is its own entry instead of a
+ * single aggregated PLUGIN placeholder.
+ */
+internal data class SearchSourceOption(
+    val source: MusicSource,
+    val pluginId: String? = null,
+    val pluginName: String? = null,
+) {
+    val selectionKey: String
+        get() = if (source == MusicSource.PLUGIN && !pluginId.isNullOrBlank()) {
+            "plugin:$pluginId"
+        } else {
+            "builtin:${source.name}"
+        }
+
+    val displayName: String
+        get() = if (source == MusicSource.PLUGIN) pluginName ?: source.displayName else source.displayName
+}
+
+/** Expands [availableSources] into switcher entries, one per searchable plugin. */
+internal fun buildSearchSourceOptions(
+    availableSources: List<MusicSource>,
+    searchablePlugins: List<InstalledMusicPlugin> = emptyList(),
+): List<SearchSourceOption> = buildList {
+    for (source in availableSources) {
+        if (source == MusicSource.PLUGIN) {
+            for (plugin in searchablePlugins.distinctBy { it.manifest.id }) {
+                add(SearchSourceOption(MusicSource.PLUGIN, plugin.manifest.id, plugin.manifest.name))
+            }
+        } else {
+            add(SearchSourceOption(source))
+        }
+    }
+}
+
 internal data class SearchSourceScope(
     val source: MusicSource,
-    val browsingSelection: String? = null,
+    /** Effective selection key: "builtin:<SOURCE>" or "plugin:<id>". */
+    val selectionKey: String = "builtin:${source.name}",
     val pluginId: String? = null,
     val pluginName: String? = null,
     val plugin: PluginAppSource? = null,
@@ -93,43 +132,80 @@ internal data class SearchSourceScope(
         song.source == source && (pluginId == null || song.pluginId == pluginId)
 }
 
-internal fun resolveSearchSourceScope(
-    selection: String?,
-    remembered: MusicSource,
-    availableSources: List<MusicSource>,
+private fun pluginSearchScope(
+    selectionKey: String,
+    pluginId: String,
+    fallbackName: String?,
     installedPlugins: List<InstalledMusicPlugin>,
     searchablePlugins: Set<String>,
-    activePlugin: PluginAppSource?,
+    pluginSnapshots: Map<String, PluginAppSource>,
 ): SearchSourceScope {
-    val pluginId = selection?.takeIf { it.startsWith("plugin:") }?.substringAfter(':')
-    if (pluginId != null) {
-        val installed = installedPlugins.firstOrNull { it.manifest.id == pluginId }
-        val name = installed?.manifest?.name ?: "此插件音源"
-        val target = activePlugin?.takeIf { it.id == pluginId && it.contentHash == installed?.contentHash }
-        val unavailable = when {
-            installed == null -> "${name}暂不可用"
-            !installed.enabled -> "${name}已停用，请在音源管理中开启"
-            "search" !in installed.capabilities -> "${name}暂不支持搜索"
-            pluginId !in searchablePlugins -> "请先登录${name}后再搜索"
-            target == null -> "正在准备${name}，请稍候"
-            else -> null
-        }
-        return SearchSourceScope(MusicSource.PLUGIN, selection, pluginId, name, target, unavailable)
+    val installed = installedPlugins.firstOrNull { it.manifest.id == pluginId }
+    val name = installed?.manifest?.name ?: fallbackName ?: "此插件音源"
+    val target = pluginSnapshots[pluginId]?.takeIf {
+        it.id == pluginId && it.contentHash == installed?.contentHash
     }
+    val unavailable = when {
+        installed == null -> "${name}暂不可用"
+        !installed.enabled -> "${name}已停用，请在音源管理中开启"
+        "search" !in installed.capabilities -> "${name}暂不支持搜索"
+        pluginId !in searchablePlugins -> "请先登录${name}后再搜索"
+        target == null -> "正在准备${name}，请稍候"
+        else -> null
+    }
+    return SearchSourceScope(MusicSource.PLUGIN, selectionKey, pluginId, name, target, unavailable)
+}
 
-    val builtin = selection?.takeIf { it.startsWith("builtin:") }?.let { key ->
-        searchSourceOptions.firstOrNull { it != MusicSource.PLUGIN && it.name == key.substringAfter(':') }
+/**
+ * The search source is no longer locked to the browsing source: an explicit
+ * in-search pick ([selectedSearchSelection], persisted) wins, then the
+ * browsing source as the default, then the first available option. A browsing
+ * source that is not currently searchable keeps its old "please log in"
+ * unavailable scope instead of silently switching to another source.
+ */
+internal fun resolveSearchSourceScope(
+    selectedSearchSelection: String?,
+    browsingSelection: String?,
+    availableOptions: List<SearchSourceOption>,
+    installedPlugins: List<InstalledMusicPlugin>,
+    searchablePlugins: Set<String>,
+    pluginSnapshots: Map<String, PluginAppSource>,
+): SearchSourceScope {
+    val chosen = selectedSearchSelection?.let { key ->
+        availableOptions.firstOrNull { it.selectionKey == key }
+    } ?: browsingSelection?.let { key ->
+        availableOptions.firstOrNull { it.selectionKey == key }
     }
-    return if (builtin == null) {
-        SearchSourceScope(fallbackSearchSource(remembered, availableSources))
-    } else {
-        SearchSourceScope(
-            source = builtin,
-            browsingSelection = selection,
-            unavailableMessage = if (builtin in availableSources) null
-                else "请先登录${builtin.displayName}后再搜索",
-        )
+    if (chosen == null) {
+        // No explicit pick and the browsing source is not searchable right now:
+        // preserve the pre-existing unavailable scope for it.
+        if (selectedSearchSelection == null && browsingSelection != null) {
+            val pluginId = browsingSelection.takeIf { it.startsWith("plugin:") }?.substringAfter(':')
+            if (!pluginId.isNullOrBlank()) {
+                return pluginSearchScope(browsingSelection, pluginId, null,
+                    installedPlugins, searchablePlugins, pluginSnapshots)
+            }
+            val builtin = searchSourceOptions.firstOrNull {
+                it != MusicSource.PLUGIN && browsingSelection == "builtin:${it.name}"
+            }
+            if (builtin != null) {
+                return SearchSourceScope(
+                    source = builtin,
+                    selectionKey = browsingSelection,
+                    unavailableMessage = "请先登录${builtin.displayName}后再搜索",
+                )
+            }
+        }
+        val fallback = availableOptions.firstOrNull()
+            ?: return SearchSourceScope(MusicSource.NETEASE)
+        return resolveSearchSourceScope(fallback.selectionKey, null, availableOptions,
+            installedPlugins, searchablePlugins, pluginSnapshots)
     }
+    if (chosen.source == MusicSource.PLUGIN && !chosen.pluginId.isNullOrBlank()) {
+        return pluginSearchScope(chosen.selectionKey, chosen.pluginId, chosen.pluginName,
+            installedPlugins, searchablePlugins, pluginSnapshots)
+    }
+    return SearchSourceScope(source = chosen.source, selectionKey = chosen.selectionKey)
 }
 
 internal data class SearchSourceIconPose(val scaleX: Float, val scaleY: Float, val offsetYDp: Float)
