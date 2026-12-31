@@ -84,7 +84,7 @@ internal class SearchRequestDebouncer<K>(private val waitMs: Long = 350L) {
  * are one entry each; every searchable plugin is its own entry instead of a
  * single aggregated PLUGIN placeholder.
  */
-internal data class SearchSourceOption(
+data class SearchSourceOption(
     val source: MusicSource,
     val pluginId: String? = null,
     val pluginName: String? = null,
