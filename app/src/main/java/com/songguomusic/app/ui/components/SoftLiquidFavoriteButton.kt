@@ -152,6 +152,7 @@ internal fun SoftLiquidFavoriteButton(
     modifier: Modifier = Modifier,
     iconModifier: Modifier = Modifier,
     canToggle: () -> Boolean = { true },
+    originalArtwork: Boolean = false,
 ) {
     val feedback = rememberFavoriteCelebration(songKey, isFavorite)
     GlassIconButton(
@@ -165,6 +166,7 @@ internal fun SoftLiquidFavoriteButton(
             contentDescription = stringResource(if (isFavorite) R.string.remove_favorite else R.string.favorite),
             tint = if (isFavorite) SoftLiquidActiveTint else idleTint,
             modifier = iconModifier.favoriteCelebration(feedback),
+            originalArtwork = originalArtwork,
         )
     }
 }

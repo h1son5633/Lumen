@@ -438,12 +438,14 @@ fun PlaybackModeIcon(
     tint: Color,
     contentDescription: String?,
     modifier: Modifier = Modifier,
+    originalArtwork: Boolean = false,
 ) {
     SoftLiquidIcon(
         glyph = softLiquidGlyphForPlayMode(mode),
         tint = tint,
         contentDescription = contentDescription,
         modifier = modifier,
+        originalArtwork = originalArtwork,
     )
 }
 

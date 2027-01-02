@@ -243,6 +243,13 @@ private fun originalSoftLiquidDrawableFor(glyph: SoftLiquidGlyph): Int? = when (
     SoftLiquidGlyph.LIBRARY -> R.drawable.soft_liquid_library
     SoftLiquidGlyph.LISTENING_ARCHIVE -> R.drawable.soft_liquid_listening_archive
     SoftLiquidGlyph.SETTINGS -> R.drawable.soft_liquid_settings
+    SoftLiquidGlyph.FAVORITE_OUTLINE,
+    SoftLiquidGlyph.FAVORITE_FILLED -> R.drawable.soft_liquid_favorite
+    SoftLiquidGlyph.SHUFFLE -> R.drawable.soft_liquid_shuffle
+    SoftLiquidGlyph.REPEAT_ONE -> R.drawable.soft_liquid_repeat_one
+    SoftLiquidGlyph.SEQUENTIAL -> R.drawable.soft_liquid_sequential
+    SoftLiquidGlyph.LOOP_ALL -> R.drawable.soft_liquid_loop_all
+    SoftLiquidGlyph.IMMERSIVE -> R.drawable.soft_liquid_immersive
     else -> null
 }
 

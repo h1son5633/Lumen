@@ -146,7 +146,6 @@ import com.songguomusic.app.lyrics.LyricsStageTopPadding
 import com.songguomusic.app.player.PlayMode
 import com.songguomusic.app.ui.PlayerViewModel
 import com.songguomusic.app.ui.components.AddToPlaylistDialog
-import com.songguomusic.app.ui.components.CommentListIcon
 import com.songguomusic.app.ui.components.ImmersiveArtworkBackground
 import com.songguomusic.app.ui.components.LiquidGlassDropdownMenu
 import com.songguomusic.app.ui.components.PlayerMenuMaterialMode
@@ -167,9 +166,7 @@ import com.songguomusic.app.ui.components.SoftLiquidGlyph
 import com.songguomusic.app.ui.components.SoftLiquidIcon
 import com.songguomusic.app.ui.components.SoftLiquidPearlWhite
 import com.songguomusic.app.ui.components.SongRowMoreGlyph
-import com.songguomusic.app.ui.components.SongVipBadge
 import com.songguomusic.app.ui.components.deriveBarColor
-import com.songguomusic.app.ui.components.requiresVipBadge
 import com.songguomusic.app.ui.components.songMetadataMarquee
 import com.songguomusic.app.ui.motion.LocalSongMotion
 import com.songguomusic.app.ui.motion.LocalSurfaceOwner
@@ -914,6 +911,8 @@ fun NowPlayingScreen(
                                 onChangePlaybackQuality = viewModel::changePlaybackQuality,
                                 onOpenComments = openCommentsFromButton,
                                 commentsSourceKey = commentsButtonSourceKey,
+                                isFavorite = isFavorite,
+                                onToggleFavorite = viewModel::toggleFavorite,
                                 onOpenQueue = {
                                     qualityMenuOpen = false
                                     upperStage = PlayerUpperStage.QUEUE_FROM_ARTWORK
@@ -958,6 +957,7 @@ fun NowPlayingScreen(
                     onToggleFavorite = viewModel::toggleFavorite,
                     observePrimaryGlyph = transportGlyphObserver,
                     favoriteSongKey = song?.stableKey,
+                    playerLayout = true,
                 )
             }
             if (lyricsFooter == null) {
@@ -1192,8 +1192,9 @@ internal fun SongInformationRow(
     artistModifier: Modifier = Modifier,
     metadataMotionAllowed: Boolean = true,
     commentsSourceKey: String? = null,
+    isFavorite: Boolean = false,
+    onToggleFavorite: () -> Unit = {},
 ) {
-    val showVipBadge = song?.requiresVipBadge() == true
     val qualityMenuKey = LocalSurfaceOwner.current?.let { "playback-quality:$it:$compact" }
     val metadata = rememberPlaybackMetadata(PlaybackMetadataValue(
         song?.stableKey, song?.title ?: "未在播放", song?.displayArtist ?: "",
@@ -1271,26 +1272,14 @@ internal fun SongInformationRow(
                                 .songMetadataMarquee(enabled = metadataMotionAllowed),
                         )
                         }
-                        if (song != null) {
-                            Spacer(Modifier.width(4.dp))
-                            PlaybackMusicSourceMark(
-                                song = song,
-                                modifier = Modifier.size(if (compact) 12.dp else 14.dp)
-                                    .testTag(if (compact) "immersive_player_source_mark" else "player_source_mark"),
-                            )
-                        }
                         if (
                             qualitySource != null &&
                             selectedQuality != null &&
                             displayedQuality != null
                         ) {
-                            Spacer(Modifier.width(if (showVipBadge) 5.dp else 2.dp))
+                            Spacer(Modifier.width(2.dp))
                             Box {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    if (showVipBadge) {
-                                        SongVipBadge(song = song)
-                                        Spacer(Modifier.width(2.dp))
-                                    }
                                     PlaybackQualityChip(
                                         source = qualitySource,
                                         quality = displayedQuality,
@@ -1321,38 +1310,20 @@ internal fun SongInformationRow(
                                     },
                                 )
                             }
-                        } else if (showVipBadge) {
-                            Spacer(Modifier.width(5.dp))
-                            SongVipBadge(song = song)
                         }
                     }
                 }
                 if (showInlineActions) {
-                    val commentVisual = if (song?.supportsSongComments() == true) {
-                        rememberSurfaceVisual(commentGlyph = true)
-                    } else null
-                    IconButton(onClick = onOpenComments, modifier = Modifier.size(48.dp),
-                        trackSource = commentVisual == null) {
-                        Box(Modifier.size(PlayerControlGlyphSize).alignToPlayerEndEdge()) {
-                            val glyphModifier = if (commentVisual != null) Modifier.surfaceControlSource(
-                                commentVisual,
-                                listOf(commentsSourceKey ?: "comments:${song?.stableKey}"),
-                                PlayerControlGlyphSize / 2,
-                                embeddedIcon = true,
-                            ).graphicsLayer {
-                                val body = commentVisual.commentGlassProgress?.invoke() ?: 0f
-                                alpha = 1f - referenceCardSmoothPhase(body, .025f, .14f)
-                                val scale = playerCommentGlyphScale(body)
-                                scaleX = scale
-                                scaleY = scale
-                            } else Modifier
-                            CommentListIcon(
-                                contentDescription = "评论区",
-                                tint = SoftLiquidPearlWhite.copy(alpha = 0.82f),
-                                modifier = Modifier.fillMaxSize().then(glyphModifier),
-                            )
-                        }
-                    }
+                    SoftLiquidFavoriteButton(
+                        songKey = song?.stableKey,
+                        isFavorite = isFavorite,
+                        enabled = song != null,
+                        idleTint = SoftLiquidPearlWhite.copy(alpha = 0.82f),
+                        onToggleFavorite = onToggleFavorite,
+                        modifier = Modifier.size(48.dp),
+                        iconModifier = Modifier.size(PlayerControlGlyphSize).alignToPlayerEndEdge(),
+                        originalArtwork = true,
+                    )
                 }
             }
         }
@@ -1383,6 +1354,9 @@ internal fun CorePlaybackControls(
     compact: Boolean = false,
     observePrimaryGlyph: ((LayoutCoordinates) -> Unit)? = null,
     favoriteSongKey: String? = null,
+    // Full player: favorite lives in the song-info row, cycle takes its old
+    // right-edge slot and the left slot stays empty to keep transport centred.
+    playerLayout: Boolean = false,
 ) {
     val controlInk = demoGlassForegroundColor(SoftLiquidPearlWhite)
     val transportHaptics = LocalHapticFeedback.current
@@ -1392,19 +1366,21 @@ internal fun CorePlaybackControls(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PlayerEdgeActionSlot(if (compact) 40.dp else PlayerEdgeActionSlotSize) {
-            IconButton(onClick = onCyclePlayMode, elasticTap = true, modifier = Modifier.fillMaxSize()) {
-                PlaybackModeIcon(
-                    mode = playMode,
-                    contentDescription = stringResource(R.string.play_mode),
-                    tint = if (playMode == PlayMode.LIST_LOOP) {
-                        controlInk.copy(alpha = 0.72f)
-                    } else {
-                        SoftLiquidActiveTint
-                    },
-                    modifier = Modifier
-                        .size(if (compact) 22.dp else PlayerControlGlyphSize)
-                        .then(if (compact) Modifier.offset(x = (-9).dp) else Modifier.alignToPlayerStartEdge()),
-                )
+            if (!playerLayout) {
+                IconButton(onClick = onCyclePlayMode, elasticTap = true, modifier = Modifier.fillMaxSize()) {
+                    PlaybackModeIcon(
+                        mode = playMode,
+                        contentDescription = stringResource(R.string.play_mode),
+                        tint = if (playMode == PlayMode.LIST_LOOP) {
+                            controlInk.copy(alpha = 0.72f)
+                        } else {
+                            SoftLiquidActiveTint
+                        },
+                        modifier = Modifier
+                            .size(if (compact) 22.dp else PlayerControlGlyphSize)
+                            .then(if (compact) Modifier.offset(x = (-9).dp) else Modifier.alignToPlayerStartEdge()),
+                    )
+                }
             }
         }
         IconButton(
@@ -1482,7 +1458,23 @@ internal fun CorePlaybackControls(
             )
         }
         PlayerEdgeActionSlot(if (compact) 40.dp else PlayerEdgeActionSlotSize) {
-            SoftLiquidFavoriteButton(
+            if (playerLayout) {
+                IconButton(onClick = onCyclePlayMode, elasticTap = true, modifier = Modifier.fillMaxSize()) {
+                    PlaybackModeIcon(
+                        mode = playMode,
+                        contentDescription = stringResource(R.string.play_mode),
+                        tint = if (playMode == PlayMode.LIST_LOOP) {
+                            controlInk.copy(alpha = 0.72f)
+                        } else {
+                            SoftLiquidActiveTint
+                        },
+                        modifier = Modifier
+                            .size(PlayerControlGlyphSize)
+                            .alignToPlayerEndEdge(),
+                        originalArtwork = true,
+                    )
+                }
+            } else SoftLiquidFavoriteButton(
                 songKey = favoriteSongKey,
                 isFavorite = isFavorite,
                 enabled = songAvailable,
@@ -1543,6 +1535,7 @@ private fun BottomPlayerToolbar(
             ) {
                 SoftLiquidIcon(
                     glyph = SoftLiquidGlyph.IMMERSIVE,
+                    originalArtwork = true,
                     contentDescription = "进入沉浸",
                     tint = toolbarInk.copy(alpha = 0.88f),
                     modifier = Modifier
