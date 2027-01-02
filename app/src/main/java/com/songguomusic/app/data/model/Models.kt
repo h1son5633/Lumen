@@ -148,6 +148,16 @@ data class LyricWord(
 /** The provider's actual word-timed format, never inferred from evenly divided characters. */
 enum class LyricWordTimingFormat { YRC, QRC, KRC }
 
+/** 演唱时间的证据来源。估算字词只留作旧版显示兼容，不能作为真实人声数据。 */
+enum class LyricTimingSource { NATIVE_WORD, AI_ALIGNED, VOCAL_GUIDED, ESTIMATED, LINE_ONLY }
+
+/** A Ruby phonetic annotation (e.g. Japanese furigana) anchored to UTF-16 character offsets in [LyricLine.text]. */
+data class LyricRubySpan(
+    val startChar: Int,
+    val endChar: Int,
+    val text: String,
+)
+
 /** 单行歌词，估算的逐字时间由 [wordTimingsEstimated] 标记。 */
 data class LyricLine(
     val timeMs: Long,
@@ -156,7 +166,19 @@ data class LyricLine(
     val durationMs: Long? = null,
     val words: List<LyricWord> = emptyList(),
     val wordTimingsEstimated: Boolean = false,
-)
+    val isBackground: Boolean = false,
+    val wordTimingsAligned: Boolean = false,
+    val wordTimingsVocalGuided: Boolean = false,
+    val rubySpans: List<LyricRubySpan> = emptyList(),
+) {
+    val timingSource = when {
+        words.isEmpty() -> LyricTimingSource.LINE_ONLY
+        wordTimingsEstimated -> LyricTimingSource.ESTIMATED
+        wordTimingsAligned -> LyricTimingSource.AI_ALIGNED
+        wordTimingsVocalGuided -> LyricTimingSource.VOCAL_GUIDED
+        else -> LyricTimingSource.NATIVE_WORD
+    }
+}
 
 /** 完整歌词文档 */
 data class LyricDocument(

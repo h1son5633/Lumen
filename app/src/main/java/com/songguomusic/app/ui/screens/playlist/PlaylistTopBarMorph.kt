@@ -204,9 +204,8 @@ internal fun PlaylistTopBarMorph(
             // Keep the left lane free until the returning glass has reached its closed size.
             inputActive.value || rawProgress() != 0f
         } }
-        val backAllowed by remember(travelingTitle, header) {
-            derivedStateOf { !travelingTitle || header == null || header.titleProgress <= 0f }
-        }
+        // The back button stays mounted while the title travels. Removing it
+        // once scrolling starts left the top bar with no working back entry.
         val showCollapsedTitle by remember(header) {
             derivedStateOf { !searchOwnsBar && header != null && header.titleProgress >= 1f }
         }
@@ -245,14 +244,12 @@ internal fun PlaylistTopBarMorph(
                         Rect(0f, top, width, top + diameter), opensUp = false, attachedRight = true)
                 }
                 val bounds: () -> Rect = { geometry.elasticSearchSurfaceAt(rawProgress(), density.density) }
-                if (backAllowed) {
-                    val backLaneEnd = diameter + with(density) { PageHeaderMetrics.ButtonContentGap.toPx() }
-                    val backAvailable by remember(geometry, backLaneEnd) { derivedStateOf {
-                        !inputActive.value && (rawProgress() == 0f || bounds().left >= backLaneEnd)
-                    } }
-                    SearchReturningBack(backAvailable, onBack,
-                        Modifier.size(PageHeaderMetrics.TouchSize).align(Alignment.CenterStart))
-                }
+                val backLaneEnd = diameter + with(density) { PageHeaderMetrics.ButtonContentGap.toPx() }
+                val backAvailable by remember(geometry, backLaneEnd) { derivedStateOf {
+                    !inputActive.value && (rawProgress() == 0f || bounds().left >= backLaneEnd)
+                } }
+                SearchReturningBack(backAvailable, onBack,
+                    Modifier.size(PageHeaderMetrics.TouchSize).align(Alignment.CenterStart))
                 Box(Modifier.fillMaxWidth().height(TopBarHeight).align(Alignment.CenterEnd)
                     .armSurfaceVisualOnTouch(shell)) {
                     // Only the empty optical carrier changes measure. Text keeps native final metrics.
@@ -484,21 +481,25 @@ private fun TravelingPlaylistTitle(
         val position = header.titleProgress
         val width = constraints.maxWidth
         val height = constraints.maxHeight
-        // The marquee is measured in its own lane, clear of the trailing glass and hit targets.
+        // The marquee is measured in its own lane, clear of the back button on
+        // the left and the trailing glass and hit targets on the right.
+        val leftReserve = (PageHeaderMetrics.TouchSize + PageHeaderMetrics.ButtonContentGap).toPx()
         val reservedWidth = if (rightControls > 0.dp) rightControls + TopBarTitleEndGap else 0.dp
-        val compactWidth = width - reservedWidth.toPx()
+        val compactWidth = width - leftReserve - reservedWidth.toPx()
         val labelWidth = (width + (compactWidth - width) * position).roundToInt().coerceAtLeast(1)
         val label = measurables.single().measure(Constraints(maxWidth = labelWidth))
         val startX = (width - label.width) / 2f
         val startY = height + (header.wallRangePx - header.offsetPx).coerceAtLeast(0f)
         val endY = (height - titleStyle.lineHeight.toPx()) / 2f
-        val scrollX = startX * (1f - position)
-        val rightLimit = maxOf(scrollX, compactWidth - label.width)
+        val scrollX = startX * (1f - position) + leftReserve * position
+        val rightLimit = maxOf(scrollX, leftReserve + compactWidth - label.width)
         val reboundPx = 3.dp.toPx()
         val y = startY + (endY - startY) * position
         layout(width, height) {
             val x = if (currentMotion.spatialMotionEnabled) {
-                (startX * (1f - horizontalSpring.value)).coerceIn(-reboundPx, rightLimit)
+                val spring = horizontalSpring.value
+                (startX * (1f - spring) + leftReserve * spring)
+                    .coerceIn(leftReserve * spring - reboundPx, rightLimit)
             } else scrollX
             label.place(x.roundToInt(), y.roundToInt())
         }
