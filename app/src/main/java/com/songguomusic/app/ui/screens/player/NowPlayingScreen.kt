@@ -154,6 +154,7 @@ import com.songguomusic.app.ui.components.NeteaseCommentsSheet
 import com.songguomusic.app.data.remote.supportsSongComments
 import com.songguomusic.app.ui.components.PlaybackModeIcon
 import com.songguomusic.app.ui.components.PlaybackQualityChip
+import com.songguomusic.app.ui.components.PlaybackQualityMark
 import com.songguomusic.app.ui.components.PlaybackQualityMenu
 import com.songguomusic.app.ui.components.PlatformAddToPlaylistDialog
 import com.songguomusic.app.ui.components.QueueListIcon
@@ -913,6 +914,7 @@ fun NowPlayingScreen(
                                 commentsSourceKey = commentsButtonSourceKey,
                                 isFavorite = isFavorite,
                                 onToggleFavorite = viewModel::toggleFavorite,
+                                showQualityInInfo = false,
                                 onOpenQueue = {
                                     qualityMenuOpen = false
                                     upperStage = PlayerUpperStage.QUEUE_FROM_ARTWORK
@@ -943,6 +945,37 @@ fun NowPlayingScreen(
                     position = positionState,
                     durationMs = durationMs,
                     onSeek = viewModel::seekTo,
+                    centerContent = {
+                        if (qualitySource != null && displayedQuality != null) {
+                            Box {
+                                PlaybackQualityMark(
+                                    source = qualitySource,
+                                    quality = displayedQuality,
+                                    switching = qualitySwitching,
+                                    onClick = { qualityMenuOpen = true },
+                                    modifier = Modifier.testTag("playback_quality_mark"),
+                                )
+                                PlaybackQualityMenu(
+                                    expanded = qualityMenuOpen,
+                                    source = qualitySource,
+                                    selectedQuality = displayedQuality,
+                                    qualityCap = song?.playbackQualityCap,
+                                    unavailableQualities = song?.unavailablePlaybackQualities.orEmpty(),
+                                    qualityAvailabilityKnown = song?.hasPlaybackQualityAvailability == true,
+                                    availableQualities = song?.availablePlaybackQualities.orEmpty() +
+                                        listOfNotNull(song?.resolvedPlaybackQuality),
+                                    neteaseSvipActive = neteaseSvipActive,
+                                    switching = qualitySwitching,
+                                    glassColor = playerGlassColor,
+                                    onDismissRequest = { qualityMenuOpen = false },
+                                    onQualitySelected = { quality ->
+                                        qualityMenuOpen = false
+                                        viewModel.changePlaybackQuality(qualitySource, quality)
+                                    },
+                                )
+                            }
+                        }
+                    },
                 )
                 Spacer(Modifier.height(12.dp))
                 CorePlaybackControls(
@@ -1194,6 +1227,7 @@ internal fun SongInformationRow(
     commentsSourceKey: String? = null,
     isFavorite: Boolean = false,
     onToggleFavorite: () -> Unit = {},
+    showQualityInInfo: Boolean = true,
 ) {
     val qualityMenuKey = LocalSurfaceOwner.current?.let { "playback-quality:$it:$compact" }
     val metadata = rememberPlaybackMetadata(PlaybackMetadataValue(
@@ -1273,6 +1307,7 @@ internal fun SongInformationRow(
                         )
                         }
                         if (
+                            showQualityInInfo &&
                             qualitySource != null &&
                             selectedQuality != null &&
                             displayedQuality != null
@@ -1717,8 +1752,12 @@ internal fun PlayerMoreAction(
 }
 
 @Composable
-private fun LiveNowPlayingSeekArea(position: State<Long>, durationMs: Long, onSeek: (Long) -> Unit) {
-    SeekArea(positionMs = position.value, durationMs = durationMs, onSeek = onSeek)
+private fun LiveNowPlayingSeekArea(
+    position: State<Long>, durationMs: Long, onSeek: (Long) -> Unit,
+    centerContent: (@Composable () -> Unit)? = null,
+) {
+    SeekArea(positionMs = position.value, durationMs = durationMs, onSeek = onSeek,
+        centerContent = centerContent)
 }
 
 @Composable
@@ -1727,6 +1766,7 @@ internal fun SeekArea(
     durationMs: Long,
     onSeek: (Long) -> Unit,
     compact: Boolean = false,
+    centerContent: (@Composable () -> Unit)? = null,
 ) {
     val timeInk = demoGlassForegroundColor(Color.White)
     var isDragging by remember { mutableStateOf(false) }
@@ -1772,17 +1812,21 @@ internal fun SeekArea(
             onCancel = { isDragging = false },
             modifier = Modifier.fillMaxWidth(),
         )
-        Row(Modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth()) {
             Text(
                 text = formatTime(shown.toLong()),
                 style = timeStyle,
                 color = timeColor,
+                modifier = Modifier.align(Alignment.CenterStart),
             )
-            Spacer(Modifier.weight(1f))
+            // Apple Music position: quality mark centred under the bar,
+            // between elapsed and remaining time.
+            Box(Modifier.align(Alignment.Center)) { centerContent?.invoke() }
             Text(
                 text = "-${formatTime(remainingMs)}",
                 style = timeStyle,
                 color = timeColor,
+                modifier = Modifier.align(Alignment.CenterEnd),
             )
         }
     }

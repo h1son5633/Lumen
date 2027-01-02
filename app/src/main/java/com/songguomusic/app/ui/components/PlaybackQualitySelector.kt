@@ -9,6 +9,7 @@ import com.songguomusic.app.ui.motion.rememberSurfaceVisual
 import com.songguomusic.app.ui.motion.surfaceControlSource
 
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -158,6 +159,64 @@ fun PlaybackQualityChip(
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * Apple Music style quality mark: a small twin-arc glyph plus the actual
+ * quality label in restrained small type, centred under the progress bar.
+ * The text is the song's real quality, never a format it is not.
+ */
+@Composable
+fun PlaybackQualityMark(
+    source: MusicSource,
+    quality: PlaybackQuality,
+    switching: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val label = remember(source, quality) { qualityChipLabel(source, quality) }
+    val ink = SoftLiquidPearlWhite.copy(alpha = if (switching) .32f else .64f)
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(6.dp))
+            .clickable(enabled = !switching, onClick = onClick)
+            .semantics {
+                role = Role.Button
+                contentDescription = "${source.displayName}当前音质$label，点击切换"
+            }
+            .padding(horizontal = 4.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Canvas(Modifier.size(width = 15.dp, height = 10.dp)) {
+            val r = size.height / 2f
+            val cy = size.height / 2f
+            // Twin D arcs facing each other, like the reference mark.
+            drawArc(color = ink, startAngle = -90f, sweepAngle = 180f, useCenter = true,
+                topLeft = androidx.compose.ui.geometry.Offset(0f, 0f),
+                size = androidx.compose.ui.geometry.Size(r * 2f, size.height))
+            drawArc(color = ink, startAngle = 90f, sweepAngle = 180f, useCenter = true,
+                topLeft = androidx.compose.ui.geometry.Offset(size.width - r * 2f, 0f),
+                size = androidx.compose.ui.geometry.Size(r * 2f, size.height))
+        }
+        Spacer(Modifier.width(4.dp))
+        Text(
+            text = label,
+            color = ink,
+            fontSize = 11.sp,
+            lineHeight = 13.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+        )
+        if (switching) {
+            Spacer(Modifier.width(4.dp))
+            CircularProgressIndicator(
+                modifier = Modifier.size(8.dp),
+                strokeWidth = 1.2.dp,
+                color = ink,
+                trackColor = Color.Transparent,
+            )
         }
     }
 }
