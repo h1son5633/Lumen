@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.rememberGraphicsLayer
@@ -26,6 +27,7 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import com.songguomusic.app.data.model.Song
 import com.songguomusic.app.ui.components.CoverBackdrop
+import com.songguomusic.app.ui.components.ImmersiveArtworkBackground
 import com.songguomusic.app.ui.components.CustomPageBackgroundImage
 import com.songguomusic.app.ui.components.LocalCoverAmbient
 import com.songguomusic.app.ui.components.LocalCustomPageBackground
@@ -251,19 +253,30 @@ internal fun PlaylistDetailScene(
                 else -> 52L
             }
             CompositionLocalProvider(LocalGlassBackgroundBackdrop provides null) {
-                val wall: @Composable (Modifier, Modifier) -> Unit = { wallModifier, captureModifier -> PlaylistWallArtwork(songs, floor, wallHeight,
-                    collapsedPx = { state.offsetPx },
-                    onWallReplayRecovery = background::requestRecapture,
-                    modifier = wallModifier,
-                    ambientAccent = ambientAccent,
-                    artworkFallbackUri = artworkFallbackUri, artworkFallbackSeed = artworkFallbackSeed,
-                    featuredArtworkUri = featuredArtworkUri, featuredArtworkSeed = featuredArtworkSeed,
-                    featuredArtworkOnTop = featuredArtworkOnTop, artworkEntry = artworkEntry,
-                    playlistCoverEntry = movingPlaylistCover,
-                    artworkDataReady = artworkDataReady,
-                    entranceDelayMs = wallEntranceDelayMs,
-                    catalogUnderlay = catalogUnderlay,
-                    backdropModifier = captureModifier) }
+                // Cover-colour blurred ambient background, same treatment as
+                // the player page, for every collection entry sharing this
+                // scene (playlists, album, artist, daily). A dark scrim keeps
+                // white text readable over pale covers.
+                val wall: @Composable (Modifier, Modifier) -> Unit = { wallModifier, captureModifier ->
+                    Box(wallModifier.then(captureModifier)
+                        .background(floor)
+                        .coverAmbientPageBackground(ambientAccent)) {
+                        ImmersiveArtworkBackground(
+                            uri = featuredArtworkUri ?: movingPlaylistCover?.uri
+                                ?: songs.firstOrNull()?.albumArtUri ?: artworkFallbackUri,
+                            fallbackSeed = featuredArtworkSeed.ifBlank { artworkFallbackSeed },
+                            modifier = Modifier.fillMaxSize(),
+                            backgroundOnly = true,
+                        )
+                        Box(Modifier.fillMaxSize().background(
+                            Brush.verticalGradient(listOf(
+                                Color.Black.copy(alpha = .28f),
+                                Color.Black.copy(alpha = .52f),
+                                floor.copy(alpha = .88f),
+                            ))
+                        ))
+                    }
+                }
                 if (playlistArrival) {
                     // Unified with Album arrival: rear collage wall fades smoothly in behind the
                     // flying cover without a 120ms hidden-wall stall or snap pop on landing.
