@@ -164,9 +164,11 @@ fun PlaybackQualityChip(
 }
 
 /**
- * Apple Music style quality mark: a small twin-arc glyph plus the actual
- * quality label in restrained small type, centred under the progress bar.
- * The text is the song's real quality, never a format it is not.
+ * Apple Music style quality mark, following Coda's NowPlayingQualityControl:
+ * a capsule outline, 10.5sp medium label, and for lossless-and-above tiers
+ * Coda's QualityWaveMark (three flowing sine strokes, 15x11). Lossy tiers
+ * show the label only, as Apple shows no badge below Lossless. The text is
+ * the song's real quality, never a format it is not.
  */
 @Composable
 fun PlaybackQualityMark(
@@ -177,47 +179,68 @@ fun PlaybackQualityMark(
     modifier: Modifier = Modifier,
 ) {
     val label = remember(source, quality) { qualityChipLabel(source, quality) }
-    val ink = SoftLiquidPearlWhite.copy(alpha = if (switching) .32f else .64f)
+    val ink = SoftLiquidPearlWhite.copy(alpha = if (switching) .32f else .70f)
+    val waveTier = quality in setOf(
+        PlaybackQuality.LOSSLESS, PlaybackQuality.HI_RES, PlaybackQuality.NAC,
+        PlaybackQuality.JYEFFECT, PlaybackQuality.VIVID,
+        PlaybackQuality.JYMASTER, PlaybackQuality.SKY,
+    )
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(6.dp))
+            .height(21.dp)
+            .border(0.75.dp, SoftLiquidPearlWhite.copy(alpha = .28f), RoundedCornerShape(50))
+            .clip(RoundedCornerShape(50))
             .clickable(enabled = !switching, onClick = onClick)
             .semantics {
                 role = Role.Button
                 contentDescription = "${source.displayName}当前音质$label，点击切换"
             }
-            .padding(horizontal = 4.dp, vertical = 2.dp),
+            .padding(horizontal = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Canvas(Modifier.size(width = 15.dp, height = 10.dp)) {
-            val r = size.height / 2f
-            val cy = size.height / 2f
-            // Twin D arcs facing each other, like the reference mark.
-            drawArc(color = ink, startAngle = -90f, sweepAngle = 180f, useCenter = true,
-                topLeft = androidx.compose.ui.geometry.Offset(0f, 0f),
-                size = androidx.compose.ui.geometry.Size(r * 2f, size.height))
-            drawArc(color = ink, startAngle = 90f, sweepAngle = 180f, useCenter = true,
-                topLeft = androidx.compose.ui.geometry.Offset(size.width - r * 2f, 0f),
-                size = androidx.compose.ui.geometry.Size(r * 2f, size.height))
-        }
-        Spacer(Modifier.width(4.dp))
-        Text(
-            text = label,
-            color = ink,
-            fontSize = 11.sp,
-            lineHeight = 13.sp,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-        )
         if (switching) {
-            Spacer(Modifier.width(4.dp))
             CircularProgressIndicator(
-                modifier = Modifier.size(8.dp),
+                modifier = Modifier.size(10.dp),
                 strokeWidth = 1.2.dp,
                 color = ink,
                 trackColor = Color.Transparent,
             )
+            Spacer(Modifier.width(4.dp))
+        } else if (waveTier) {
+            Canvas(Modifier.size(width = 15.dp, height = 11.dp)) {
+                // Coda QualityWaveMark: three sine strokes offset by 14% width.
+                val waveWidth = size.width * 0.72f
+                for (wave in 0 until 3) {
+                    val offset = wave * size.width * 0.14f
+                    val path = androidx.compose.ui.graphics.Path()
+                    for (step in 0..32) {
+                        val t = step / 32f
+                        val x = offset + waveWidth * t
+                        val y = size.height / 2f -
+                            kotlin.math.sin(t * Math.PI.toFloat() * 2f) * size.height * 0.38f
+                        if (step == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                    }
+                    drawPath(
+                        path = path,
+                        color = ink,
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(
+                            width = 0.85.dp.toPx(),
+                            cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                            join = androidx.compose.ui.graphics.StrokeJoin.Round,
+                        ),
+                    )
+                }
+            }
+            Spacer(Modifier.width(4.dp))
         }
+        Text(
+            text = label,
+            color = ink,
+            fontSize = 10.5.sp,
+            lineHeight = 13.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+        )
     }
 }
 
