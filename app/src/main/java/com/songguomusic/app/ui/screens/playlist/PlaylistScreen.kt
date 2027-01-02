@@ -74,6 +74,10 @@ fun PlaylistScreen(
     val searchFocusManager = LocalFocusManager.current
     val searchKeyboard = LocalSoftwareKeyboardController.current
     val visibleSongs = remember(songs, searchQuery) { playlistVisibleSongs(songs, searchQuery) }
+    var sortMode by remember { mutableStateOf(PlaylistSortMode.DEFAULT) }
+    val sortedVisibleSongs = remember(visibleSongs, sortMode) {
+        sortedPlaylistSongs(visibleSongs, sortMode)
+    }
 
     PlaylistDetailScene(songs, palette, selectionActive = selection.active, playlistArrival = true,
         artworkDataReady = !loading || refreshing,
@@ -139,7 +143,7 @@ fun PlaylistScreen(
             onLongPressCover = if (heroCoverUri != null && !selection.active) coverSave.requestConfirm else null,
         )
 
-        PlaylistBatchBar(selection, visibleSongs, songs.isNotEmpty(),
+        PlaylistBatchBar(selection, sortedVisibleSongs, songs.isNotEmpty(),
             { viewModel.playAll() }, busy = batchBusy, canRemove = true,
             onPlayNext = { viewModel.playNextBatch(selection.selectedSongs(songs)); selection.finish() },
             onCollect = { batchAddTarget = selection.selectedSongs(songs) },
@@ -152,6 +156,8 @@ fun PlaylistScreen(
                 }
             },
             removeFromFavorites = isFavorites,
+            sortMode = sortMode,
+            onSortModeChange = { sortMode = it },
         )
 
         PlaylistGlassListCard(
@@ -169,7 +175,7 @@ fun PlaylistScreen(
                     contentPadding = PaddingValues(bottom = 132.dp),
                 ) {
                     itemsIndexed(
-                        items = visibleSongs,
+                        items = sortedVisibleSongs,
                         key = { _, (_, song) -> song.id },
                         contentType = { _, _ -> "local_playlist_song" },
                     ) { visibleIndex, indexedSong ->

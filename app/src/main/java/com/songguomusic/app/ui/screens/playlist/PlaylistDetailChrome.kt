@@ -841,6 +841,10 @@ internal fun RemotePlaylistDetailScaffold(
 ) {
     val searchFocusManager = LocalFocusManager.current
     val searchKeyboard = LocalSoftwareKeyboardController.current
+    var sortMode by remember { mutableStateOf(PlaylistSortMode.DEFAULT) }
+    val sortedVisibleSongs = remember(visibleSongs, sortMode) {
+        sortedPlaylistSongs(visibleSongs, sortMode)
+    }
     val prewarmContext = LocalContext.current.applicationContext
     val prewarmKeys = remember(songs) { songs.take(16).map { it.albumArtUri } }
     LaunchedEffect(prewarmKeys) {
@@ -931,7 +935,9 @@ internal fun RemotePlaylistDetailScaffold(
                         )
                         PlaylistBatchBar(
                             selection = selection,
-                            visibleSongs = visibleSongs,
+                            visibleSongs = sortedVisibleSongs,
+                            sortMode = sortMode,
+                            onSortModeChange = { sortMode = it },
                             canPlay = canPlay,
                             onPlayAll = onPlayAll,
                             busy = batchBarBusy,
@@ -966,7 +972,7 @@ internal fun RemotePlaylistDetailScaffold(
                                     contentPadding = PaddingValues(bottom = 132.dp),
                                 ) {
                                     itemsIndexed(
-                                        items = visibleSongs,
+                                        items = sortedVisibleSongs,
                                         key = { _, (index, _) -> rowKeys[index] },
                                         contentType = { _, _ -> "playlist_song" },
                                     ) { visibleIndex, (originalIndex, song) ->

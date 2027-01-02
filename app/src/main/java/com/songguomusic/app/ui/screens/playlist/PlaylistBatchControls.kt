@@ -60,6 +60,36 @@ import com.songguomusic.app.ui.motion.LocalSongMotion
 import com.songguomusic.app.ui.motion.referenceCardSmoothPhase
 import com.songguomusic.app.ui.screens.home.NeteaseRecommendationCollection
 
+internal enum class PlaylistSortMode(val label: String) {
+    DEFAULT("默认顺序"), REVERSED("倒序"), TITLE_INITIAL("按歌曲名字首字母"),
+}
+
+/**
+ * Display order for a playlist. Title-initial uses the Chinese collator
+ * (pinyin order for CJK, alphabetical for Latin); titles starting with a
+ * symbol or digit go last. Stable, so equal initials keep playlist order.
+ */
+internal fun sortedPlaylistSongs(
+    visible: List<Pair<Int, Song>>, mode: PlaylistSortMode,
+): List<Pair<Int, Song>> = when (mode) {
+    PlaylistSortMode.DEFAULT -> visible
+    PlaylistSortMode.REVERSED -> visible.reversed()
+    PlaylistSortMode.TITLE_INITIAL -> {
+        val collator = java.text.Collator.getInstance(java.util.Locale.CHINA)
+        visible.sortedWith { a, b ->
+            val bucketA = titleInitialBucket(a.second.title)
+            val bucketB = titleInitialBucket(b.second.title)
+            if (bucketA != bucketB) bucketA - bucketB
+            else collator.compare(a.second.title, b.second.title)
+        }
+    }
+}
+
+private fun titleInitialBucket(title: String): Int {
+    val first = title.trimStart().firstOrNull() ?: return 1
+    return if (first.isLetter()) 0 else 1
+}
+
 internal fun playlistSelectionKey(index: Int, song: Song): String = "$index:${song.stableKey}"
 
 @Stable
@@ -105,6 +135,8 @@ internal fun PlaylistBatchBar(
     canRemove: Boolean,
     onPlayNext: () -> Unit, onCollect: () -> Unit, onRemove: () -> Unit = {},
     removeFromFavorites: Boolean = false,
+    sortMode: PlaylistSortMode? = null,
+    onSortModeChange: (PlaylistSortMode) -> Unit = {},
 ) {
     val entry = LocalViewModelStoreOwner.current as? NavBackStackEntry
     val shareActionRoleProgram = when (entry?.destination?.route) {
@@ -161,6 +193,28 @@ internal fun PlaylistBatchBar(
                 PlaylistBatchGlass(frame, Modifier.matchParentSize())
             }
 
+            if (sortMode != null) {
+                var sortMenuOpen by remember { mutableStateOf(false) }
+                Box(Modifier.align(Alignment.CenterStart).size(touchSize)
+                    .graphicsLayer { alpha = 1f - referenceCardSmoothPhase(progress.value, .03f, .34f) },
+                    contentAlignment = Alignment.Center) {
+                    if (!active) PlaylistBatchIcon(LumenIcons.Sort, "排序", "playlist_sort_btn",
+                        enabled = nearClosed && visibleSongs.isNotEmpty() && !busy,
+                        onClick = { sortMenuOpen = true })
+                    else Icon(LumenIcons.Sort, null, Modifier.size(PageHeaderMetrics.IconSize))
+                    DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
+                        PlaylistSortMode.entries.forEach { mode ->
+                            DropdownMenuItem(
+                                text = { Text(mode.label) },
+                                trailingIcon = if (mode == sortMode) {
+                                    { Icon(LumenIcons.Check, contentDescription = null) }
+                                } else null,
+                                onClick = { sortMenuOpen = false; onSortModeChange(mode) },
+                            )
+                        }
+                    }
+                }
+            }
             Box(Modifier.align(Alignment.CenterEnd).size(touchSize)
                 .onboardingAnchor("playlist_batch_btn", enabled = !active && visibleSongs.isNotEmpty())
                 .graphicsLayer { alpha = 1f - referenceCardSmoothPhase(progress.value, .03f, .34f) },
@@ -275,7 +329,7 @@ internal fun RowScope.PlaylistPlayAllControl(
     val playInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
         Box(
-            Modifier.width(120.dp).height(PageHeaderMetrics.TouchSize)
+            Modifier.width(160.dp).height(PageHeaderMetrics.TouchSize)
                 .clickable(
                     interactionSource = playInteraction,
                     indication = rememberGlassIconIndication(GlassPressKind.Action),
