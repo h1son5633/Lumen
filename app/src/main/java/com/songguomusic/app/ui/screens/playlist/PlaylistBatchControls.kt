@@ -329,7 +329,7 @@ internal fun RowScope.PlaylistPlayAllControl(
     val playInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
         Box(
-            Modifier.width(160.dp).height(PageHeaderMetrics.TouchSize)
+            Modifier.width(180.dp).height(PageHeaderMetrics.TouchSize)
                 .clickable(
                     interactionSource = playInteraction,
                     indication = rememberGlassIconIndication(GlassPressKind.Action),
